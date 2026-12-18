@@ -1,28 +1,36 @@
 # Happy Plates
 
-A cartoon restaurant cooking game you play by tapping. It works on phones and in desktop browsers.
+A 3D cartoon restaurant cooking game you play by tapping. It works on phones and in desktop browsers.
 
 ## How to play
 
-1. **Seat guests.** Guests line up by the door. Tap an empty table and the waiter walks them over.
-2. **Take orders.** When a guest shows a yellow **!**, tap them. The waiter writes the order and a ticket appears in the kitchen.
-3. **Cook.** The board shows the ingredients the dish needs. Tap those ingredient boxes. A wrong ingredient costs $1.
-4. **Watch the time.** A ring with a moving dot goes around the pan. Tap the pan while the dot is in the green part. If you wait too long the food burns and you have to make it again.
-5. **Serve.** Tap the finished plate and the waiter carries it to the table.
+1. **Guests seat themselves.** People walk in at the bottom-left and sit at any free table. If every table is full, they wait in line.
+2. **Take orders.** When a table shows a yellow **!**, tap it. The waiter walks over and writes the order, and a ticket appears in the kitchen panel.
+3. **Cook.** The board shows the ingredients the dish needs. Tap those ingredient boxes and the chef starts cooking.
+4. **Watch the ring.** A dot moves around the pan. Tap the pan while the dot is in the green part. If you wait too long the food burns and you make it again.
+5. **Serve.** Tap the finished plate on the counter and the waiter carries it to the table.
 
-Guests who get their food in time pay you, plus a tip if they're happy. If a guest waits too long, they leave angry and you lose a star. Lose all 5 stars and the restaurant closes for the day.
+Guests who get their food in time pay you, plus a tip if they're happy. If a group waits too long, they leave unhappy and you lose a star.
 
-## Days
+## Levels
 
-| Day | New dishes | Tables |
+There are 12 levels. Each one starts with 3 stars, and you need at least one left to pass and unlock the next level. Your best stars are saved in the browser.
+
+| Level | New dish | Recipe |
 | --- | --- | --- |
-| 1 | Burger, Salad | 4 |
-| 2 | Pizza, Omelette | 5 |
-| 3 | Sushi, Curry | 6 |
-| 4 | Veggie soup, Tempura | 6 |
+| 1 | Fries | Potato |
+| 2 | Burger | Bread, meat |
+| 3 | Salad | Lettuce, tomato |
+| 4 | Pizza | Dough, tomato, cheese |
+| 5 | Omelette | Egg, cheese |
+| 6 | Sushi | Rice, fish |
+| 7 | Curry | Rice, chicken, chili |
+| 8 | Veggie soup | Carrot, potato, onion |
+| 9 | Tempura | Shrimp, egg |
+| 10–12 | Everything, busier | |
 
-Every day needs a money goal to finish, and guests get less patient as the days go on. Progress is saved in the browser.
+Families of 3 or 4 start visiting in level 3. They need a big table for four, order two dishes and pay more.
 
 ## Running it
 
-It's one file, `index.html`, with no build step. Open it in a browser, or turn on GitHub Pages for this repository (Settings → Pages → deploy from the `main` branch) to play it online.
+It's one file, `index.html`, with no build step. The 3D graphics come from [three.js](https://threejs.org/) r128, loaded from cdnjs, so the game needs an internet connection and a browser with WebGL. Open the file in a browser, or turn on GitHub Pages for this repository (Settings → Pages → deploy from the `main` branch) to play it online.
