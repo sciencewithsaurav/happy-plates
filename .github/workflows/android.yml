@@ -1,0 +1,94 @@
+name: Build Android app
+
+# Runs when the Android project changes (for example when android/version.properties
+# is bumped for a new release), or by hand from the Actions tab.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Put the game inside the app
+        run: |
+          mkdir -p android/app/src/main/assets/www/fonts
+          cp index.html three.min.js android/app/src/main/assets/www/
+          cp fonts/*.ttf fonts/*.txt android/app/src/main/assets/www/fonts/
+
+      - name: Install Android 16 (API 36) tools
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null || true
+
+      - name: Load the signing key (if the ANDROID_SIGNING secret is set)
+        env:
+          SIGNING: ${{ secrets.ANDROID_SIGNING }}
+        run: |
+          if [ -z "$SIGNING" ]; then echo "No ANDROID_SIGNING secret: the bundle will be unsigned."; exit 0; fi
+          d="$RUNNER_TEMP/sign"; mkdir -p "$d"
+          echo "$SIGNING" | tr -d ' \n\r' | base64 -d | tar -xz -C "$d"
+          . "$d/signing.env"
+          echo "::add-mask::$HP_STORE_PASSWORD"
+          echo "::add-mask::$HP_KEY_PASSWORD"
+          {
+            echo "HP_KEYSTORE=$d/upload-key.jks"
+            echo "HP_STORE_PASSWORD=$HP_STORE_PASSWORD"
+            echo "HP_KEY_ALIAS=$HP_KEY_ALIAS"
+            echo "HP_KEY_PASSWORD=$HP_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build the app bundle and a test APK
+        working-directory: android
+        run: |
+          set -o pipefail
+          gradle --no-daemon --stacktrace bundleRelease assembleDebug 2>&1 | tee ../build.log
+
+      - name: Collect the files
+        if: always()
+        run: |
+          mkdir -p out
+          cp build.log out/ 2>/dev/null || true
+          cp android/app/build/outputs/bundle/release/*.aab out/happy-plates-release.aab 2>/dev/null || true
+          cp android/app/build/outputs/apk/debug/*.apk out/happy-plates-test.apk 2>/dev/null || true
+          {
+            echo "run=${{ github.run_number }}"
+            echo "commit=${GITHUB_SHA}"
+            grep -E '^version' android/version.properties
+            if [ -n "$HP_KEYSTORE" ]; then echo "signed=yes"; else echo "signed=no"; fi
+            ls -l out
+          } > out/info.txt
+          cat out/info.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: happy-plates-android
+          path: out/
+
+      - name: Save the files to the android-builds branch
+        if: always()
+        run: |
+          cd out
+          git init -q -b android-builds
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Android build ${{ github.run_number }} from ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" android-builds

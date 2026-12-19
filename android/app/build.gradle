@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+def versionProps = new Properties()
+file('../version.properties').withInputStream { versionProps.load(it) }
+
+android {
+    namespace 'io.github.sciencewithsaurav.happyplates'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'io.github.sciencewithsaurav.happyplates'
+        minSdk 24
+        targetSdk 36
+        versionCode versionProps.getProperty('versionCode').toInteger()
+        versionName versionProps.getProperty('versionName')
+    }
+
+    signingConfigs {
+        release {
+            // Filled in by the GitHub workflow when the signing key is available.
+            def ks = System.getenv('HP_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('HP_STORE_PASSWORD')
+                keyAlias System.getenv('HP_KEY_ALIAS')
+                keyPassword System.getenv('HP_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('HP_KEYSTORE')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.13.1'
+}

@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Happy Plates restaurant</title>
 <meta name="claude:search" content="A 3D cartoon restaurant cooking game played by tapping. Guests and whole families walk in and sit at free tables by themselves; tap a table showing “!” so the waiter takes the order, tap the right ingredients in the kitchen, take the pan off while the ring is green and tap the plate to serve. Happy guests pay coins and unhappy ones cost stars, across 1000 levels that start very easy, while the restaurant grows from a cozy café to a grand hall with 16 tables. Spend the money you earn in the shop to hire more waiters and chefs and buy extra stoves. A time-management diner game like Diner Dash in low-poly toon 3D.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&display=swap">
 <style>
+@font-face{font-family:Fredoka;src:url(fonts/Fredoka.ttf) format('truetype');font-weight:300 700;font-display:swap}
+@font-face{font-family:'Lilita One';src:url(fonts/LilitaOne-Regular.ttf) format('truetype');font-display:swap}
 :root{color-scheme:dark;--ink:#3a1f17;--cream:#fff4df;--red:#e0442e;--gold:#ffc23a;--teal:#1f9a93}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
@@ -238,7 +237,8 @@ button{font:inherit;color:inherit}
 <div id="nogl">This game needs 3D graphics, and they couldn't start in this browser. Try opening it in Chrome or Safari.</div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1322,7 +1322,7 @@ function showCode(){
 <button class="btn alt" id="bLoad">Load this code</button>
 <button class="btn alt" id="bBack">Back</button></div>`);
  const out=$('#codeOut');out.value=code;
- on('bCopy',()=>{const done=()=>toast('Code copied');try{navigator.clipboard.writeText(code).then(done,()=>{out.select();toast('Select the code and copy it')})}catch(e){out.select();toast('Select the code and copy it')}});
+ on('bCopy',()=>{const done=()=>toast('Code copied');if(window.HPAndroid){try{HPAndroid.copy(code);done();return}catch(e){}}try{navigator.clipboard.writeText(code).then(done,()=>{out.select();toast('Select the code and copy it')})}catch(e){out.select();toast('Select the code and copy it')}});
  on('bLoad',()=>{
   const t=($('#codeIn').value||'').trim().replace(/\s+/g,'');
   try{
@@ -1337,6 +1337,9 @@ function showCode(){
  on('bBack',toMenu);
 }
 function toMenu(){startLevel(Math.min(save.unlocked,LEVELS),true);showTitle()}
+/* used by the Android app: pause when the app is hidden, and the phone's back button */
+window.hpPause=()=>{pause()};
+window.hpBack=()=>{if(G&&G.running){pause();return'ok'}if($('#bCont'))return'exit';if($('#ov.on')){toMenu();return'ok'}return'exit'};
 $('#pz').addEventListener('click',()=>{audio();pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 addEventListener('pagehide',()=>{if(G&&G.running)saveCP()});
