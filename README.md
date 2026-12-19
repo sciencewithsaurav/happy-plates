@@ -46,6 +46,12 @@ You start with 1 waiter, Chef Bruno and 2 stoves. Money you earn is saved, and y
 
 When there are several waiters, each new job goes to whoever is least busy.
 
+## Saving your progress
+
+- Your levels, stars, money and team are saved on your device automatically.
+- If you leave in the middle of a level, the game saves where you were. Tap **Resume** on the main menu to carry on.
+- Tap **Save code** on the main menu to copy a code with your progress. Paste it on another phone or browser to load your progress there.
+
 ## Running it
 
 It's one file, `index.html`, with no build step. The 3D graphics come from [three.js](https://threejs.org/) r128, loaded from cdnjs, so the game needs an internet connection and a browser with WebGL. Open the file in a browser, or turn on GitHub Pages for this repository (Settings → Pages → deploy from the `main` branch) to play it online.

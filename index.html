@@ -164,6 +164,7 @@ button{font:inherit;color:inherit}
 .card h1{margin:0;font:400 44px/1.05 'Lilita One',Fredoka,sans-serif;color:var(--red);text-shadow:0 3px 0 var(--ink)}
 .card p{margin:8px 0 0;font-size:16px}
 .title{padding-top:12px}
+.title #bCont{margin-top:12px}
 .title h1{font-size:46px}
 .sub{font-weight:500}
 .lvs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
@@ -216,6 +217,9 @@ button{font:inherit;color:inherit}
 .buy:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .own{flex:none;font-weight:700;color:var(--teal)}
 .tiny{font-size:14px!important;opacity:.8}
+.links{display:flex;justify-content:center;gap:8px}
+.code{display:block;width:100%;margin-top:10px;border:2px solid #e0c9a8;border-radius:12px;padding:8px 10px;font:500 16px/1.3 ui-monospace,Menlo,monospace;color:var(--ink);background:#fff;resize:none;word-break:break-all}
+.code:focus-visible{outline:3px solid var(--teal)}
 .newstaff{background:#e3f4ef;border:2px solid #9fd3c7;border-radius:14px;padding:8px 10px;font-weight:600}
 .chefpic{margin:-74px auto 0;width:84px;height:96px;display:grid;place-items:center;font-size:64px}
 </style>
@@ -244,12 +248,20 @@ addEventListener('resize',fit);
 const KEY='happy-plates-3d-v1';
 const save={unlocked:1,best:{},hints:{},muted:false,coins:0,staff:{waiters:1,chefs:1,stoves:2}};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object')Object.assign(save,d)}catch(e){}
-if(!save.best||typeof save.best!=='object')save.best={};
-if(!save.hints||typeof save.hints!=='object')save.hints={};
 const STAFF_RANGE={waiters:[1,3],chefs:[1,3],stoves:[2,4]};
-if(!save.staff||typeof save.staff!=='object')save.staff={};
-for(const k in STAFF_RANGE){const v=+save.staff[k],[lo,hi]=STAFF_RANGE[k];save.staff[k]=Number.isFinite(v)?Math.min(hi,Math.max(lo,Math.round(v))):lo}
-if(!Number.isFinite(+save.coins))save.coins=0;save.coins=Math.max(0,Math.round(+save.coins));
+function cleanSave(){
+ save.unlocked=Math.min(12,Math.max(1,Math.round(+save.unlocked)||1));
+ const best={};if(save.best&&typeof save.best==='object')for(const k in save.best){const n=+k,v=+save.best[k];if(n>=1&&n<=12&&Number.isFinite(v))best[n]=Math.min(5,Math.max(0,Math.round(v*2)/2))}save.best=best;
+ if(!save.hints||typeof save.hints!=='object')save.hints={};
+ if(!save.staff||typeof save.staff!=='object')save.staff={};
+ for(const k in STAFF_RANGE){const v=+save.staff[k],[lo,hi]=STAFF_RANGE[k];save.staff[k]=Number.isFinite(v)?Math.min(hi,Math.max(lo,Math.round(v))):lo}
+ save.coins=Number.isFinite(+save.coins)?Math.max(0,Math.round(+save.coins)):0;
+ save.muted=save.muted===true;
+ const c=save.cp;
+ if(!(c&&typeof c==='object'&&Array.isArray(c.list)&&c.list.length&&c.list.length<40&&c.list.every(x=>[1,2,3,4].includes(x))&&+c.n>=1&&+c.n<=12&&c.stats&&typeof c.stats==='object'))save.cp=null;
+ else{save.cp={n:+c.n,list:c.list.slice(),money:Math.max(0,Math.round(+c.money)||0),stars:Math.min(5,Math.max(.5,Math.round((+c.stars||5)*2)/2)),stats:{served:+c.stats.served|0,perfect:+c.stats.perfect|0,angry:+c.stats.angry|0,wrong:+c.stats.wrong|0}};save.cp.done=Math.min(save.cp.list.length,save.cp.stats.served+save.cp.stats.angry)}
+}
+cleanSave();
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 
 /* ---------- sound ---------- */
@@ -624,11 +636,12 @@ let G=null,hud={},hintK=null,hintBin=null,toastT=0;
 let pv;
 function proj(x,y,z){pv.set(x,y,z).project(cam);return[(pv.x+1)*VW/2,(1-pv.y)*VH/2]}
 
-function startLevel(n,quiet){
+function startLevel(n,quiet,cp){
  if(G){G.parties.slice().forEach(p=>removeParty(p))}
  tixEl.innerHTML='';ui3.querySelectorAll('.pb,.fx').forEach(e=>e.remove());
  const cfg=levelCfg(n);
- G={n,cfg,money:0,stars:5,parties:[],queue:[],tickets:[],cookQ:[],sel:null,list:makeList(cfg),spawned:0,spawnIn:1.2,running:false,stats:{served:0,perfect:0,angry:0,wrong:0},t:0,skyT:0,binEl:{},binXY:{}};
+ G={n,cfg,money:0,stars:5,parties:[],queue:[],tickets:[],cookQ:[],sel:null,list:makeList(cfg),spawned:0,spawnIn:1.2,running:false,stats:{served:0,perfect:0,angry:0,wrong:0},t:0,skyT:0,cpT:3,binEl:{},binXY:{}};
+ if(cp){G.list=cp.list.slice();G.money=cp.money;G.stars=cp.stars;G.stats={...cp.stats};G.spawned=cp.done;G.resumed=true}
  const open=UNLOCK.slice(0,cfg.tables);
  T.forEach(tb=>{tb.locked=!open.includes(tb.i);tb.party=null;tb.freeAt=0;setTableLocked(tb);tb.plates.forEach(p=>{p.pl.visible=p.sp.visible=false})});
  buildStoves3D(cfg.stoves);
@@ -1048,6 +1061,7 @@ function step(dt){
   if(G.spawnIn<=0){if(G.queue.length<3){spawnParty(G.list[G.spawned++]);G.spawnIn=rand(G.cfg.gap[0],G.cfg.gap[1])}else G.spawnIn=1.5}
  }
  updParties(dt);for(let i=0;i<G.cfg.waiters;i++)updWaiter(WAITERS[i],dt);updStoves(dt);
+ G.cpT-=dt;if(G.cpT<=0){G.cpT=3;saveCP()}
  G.skyT-=dt;if(G.skyT<=0){G.skyT=.5;updSky(Math.min(1,G.spawned/G.list.length*.85+(G.spawned>=G.list.length&&!G.parties.length?.15:0)))}
  hintCheck();
  if(G.stars<=0)endLevel();
@@ -1096,16 +1110,20 @@ const starRow=n=>starsHTML(n);
 const LOCK='<svg viewBox="0 0 24 24" width="18" height="18" fill="#8c6d58"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
 function showTitle(){
  if(G)G.running=false;hideHint();
+ const cp=save.cp&&save.cp.n<=save.unlocked?save.cp:null,cont=Math.min(save.unlocked,LEVELS);
  const lv=Array.from({length:LEVELS},(_,i)=>{const n=i+1,lk=n>save.unlocked,b=save.best[n]||0;
   return`<button class="lv${lk?' lk':''}${n===save.unlocked?' nx':''}" data-n="${n}" ${lk?'aria-disabled="true"':''} aria-label="Level ${n}"><b>${n}</b>${lk?LOCK:`<span class="ss">${starRow(b)}</span>`}</button>`}).join('');
  ov(`<div class="card title">
 <div class="chefpic em">👨‍🍳</div>
 <h1>Happy Plates</h1>
-<p class="sub">Run your own 3D restaurant! Pick a level.</p>
+<p class="sub">Run your own 3D restaurant!</p>
+<button class="btn" id="bCont">${cp?`Resume level ${cp.n} · ${cp.stats.served} of ${cp.list.length} served`:`Play level ${cont}`}</button>
 <div class="lvs">${lv}</div>
 <button class="btn alt" id="bShop">Shop · $${save.coins}</button>
-<button class="snd" id="bSnd">${sndLabel()}</button>
+<div class="links"><button class="snd" id="bSnd">${sndLabel()}</button><button class="snd" id="bCode">Save code</button></div>
 </div>`);
+ on('bCont',()=>{if(cp)startLevel(cp.n,false,cp);else startLevel(cont)});
+ on('bCode',showCode);
  on('bShop',()=>showShop(toMenu));
  $('#ov').querySelectorAll('.lv').forEach(b=>b.addEventListener('click',()=>{audio();const n=+b.dataset.n;if(n<=save.unlocked)startLevel(n);else{toast('Finish level '+(n-1)+' first');SFX.nope()}}));
  on('bSnd',()=>toggleSound('bSnd'));
@@ -1117,6 +1135,7 @@ function showIntro(){
  ov(`<div class="card">
 <h1>Level ${G.n}</h1>
 <p class="goal">Serve <b>${G.list.length}</b> groups of guests</p>
+${G.resumed?`<p class="newstaff">Welcome back! You had served ${G.stats.served} of ${G.list.length} groups and earned $${G.money}. Pick up where you left off.</p>`:''}
 <div class="facts"><span>${c.tables} tables</span><span>${c.waiters} waiter${c.waiters>1?'s':''}</span><span>${c.cooks} cook${c.cooks>1?'s':''}</span><span>${c.stoves} stoves</span><span>Team skill ${G.n}</span>${fams?'<span>Families visit</span>':''}</div>
 <p class="team">Kitchen team: ${team}</p>
 ${G.n===1?`<ul class="how">
@@ -1127,18 +1146,18 @@ ${G.n===1?`<ul class="how">
 ${G.n===3?'<p>Families need the big table for four.</p>':''}
 <h3>${nw.length?'New on the menu':'On the menu'}</h3>
 <div class="recipes">${list.map(d=>`<div class="rc${list.length===1?' one':''}"><span class="em big">${d.e}</span><div><b>${d.n}</b><span class="em ings">${d.ing.map(k=>ING[k][0]).join('')}</span></div></div>`).join('')}</div>
-<button class="btn" id="bGo">Start level ${G.n}</button>
+<button class="btn" id="bGo">${G.resumed?'Resume':'Start'} level ${G.n}</button>
 <button class="btn alt" id="bShopI">Shop · $${save.coins}</button>
 <button class="btn alt" id="bMenu">Levels</button>
 </div>`);
- on('bGo',()=>{ovHide();G.running=true;last=performance.now()});
- on('bShopI',()=>{const n=G.n;showShop(()=>startLevel(n))});
+ on('bGo',()=>{if(!G.resumed){save.cp=null;store()}ovHide();G.running=true;last=performance.now();saveCP()});
+ on('bShopI',()=>{const n=G.n,cp=G.resumed?save.cp:null;showShop(()=>startLevel(n,false,cp))});
  on('bMenu',toMenu);
 }
 function endLevel(){
  if(!G.running)return;
  G.running=false;hideHint();
- G.ok=G.stars>0;
+ G.ok=G.stars>0;save.cp=null;store();
  if(G.ok){save.best[G.n]=Math.max(save.best[G.n]||0,G.stars);save.unlocked=Math.max(save.unlocked,Math.min(LEVELS,G.n+1));store();SFX.win()}else SFX.lose();
  showEnd();
 }
@@ -1191,16 +1210,44 @@ function showPause(){
 <button class="btn" id="bRes">Keep playing</button>
 <button class="btn alt" id="bSnd2">${sndLabel()}</button>
 <button class="btn alt" id="bRe">Restart level ${G.n}</button>
-<button class="btn alt" id="bMenu">Levels</button></div>`);
+<button class="btn alt" id="bMenu">Levels</button>
+<p class="tiny">Your progress is saved. Tap Resume on the main menu to come back to this level.</p></div>`);
  on('bRes',()=>{ovHide();G.running=true;last=performance.now()});
  on('bSnd2',()=>toggleSound('bSnd2'));
  on('bRe',()=>startLevel(G.n));
  on('bMenu',toMenu);
 }
-function pause(){if(G&&G.running){G.running=false;hideHint();showPause()}}
+function pause(){if(G&&G.running){G.running=false;saveCP();hideHint();showPause()}}
+function saveCP(){if(!G||G.ok!==undefined||!(G.stats.served+G.stats.angry+G.spawned))return;save.cp={n:G.n,list:G.list.slice(),money:G.money,stars:G.stars,stats:{...G.stats},done:Math.min(G.list.length,G.stats.served+G.stats.angry)};store()}
+function showCode(){
+ const data={u:save.unlocked,b:save.best,c:save.coins,s:save.staff};
+ let code='';try{code='HP1-'+btoa(unescape(encodeURIComponent(JSON.stringify(data))))}catch(e){}
+ ov(`<div class="card"><h1>Save code</h1>
+<p>Copy this code to keep your progress safe, or to move it to another phone or browser.</p>
+<textarea id="codeOut" class="code" readonly rows="3"></textarea>
+<button class="btn" id="bCopy">Copy code</button>
+<h3>Have a code?</h3>
+<textarea id="codeIn" class="code" rows="3" placeholder="Paste a save code here"></textarea>
+<button class="btn alt" id="bLoad">Load this code</button>
+<button class="btn alt" id="bBack">Back</button></div>`);
+ const out=$('#codeOut');out.value=code;
+ on('bCopy',()=>{const done=()=>toast('Code copied');try{navigator.clipboard.writeText(code).then(done,()=>{out.select();toast('Select the code and copy it')})}catch(e){out.select();toast('Select the code and copy it')}});
+ on('bLoad',()=>{
+  const t=($('#codeIn').value||'').trim().replace(/\s+/g,'');
+  try{
+   if(!t.startsWith('HP1-'))throw 0;
+   const d=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));
+   if(!d||typeof d!=='object')throw 0;
+   save.unlocked=d.u;save.best=d.b;save.coins=d.c;save.staff=d.s;save.cp=null;cleanSave();store();
+   toast('Progress loaded');SFX.coin();toMenu();
+  }catch(e){toast('That code does not look right');SFX.nope()}
+ });
+ on('bBack',toMenu);
+}
 function toMenu(){startLevel(Math.min(save.unlocked,LEVELS),true);showTitle()}
 $('#pz').addEventListener('click',()=>{audio();pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+addEventListener('pagehide',()=>{if(G&&G.running)saveCP()});
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p')pause()});
 
 /* ---------- start, keeping progress across page updates ---------- */
