@@ -50,12 +50,9 @@ You start with 1 waiter, Chef Bruno and 2 stoves. Money you earn is saved, and y
 
 | Item | Price | What it does |
 | --- | --- | --- |
-| 2nd waiter | $120 | Takes orders and serves at the same time as your first waiter |
-| 3rd waiter | $300 | One more pair of hands in the dining room |
-| Chef Meera | $150 | Cooking gets faster |
-| Chef Kai | $350 | Cooking gets faster again |
-| 3rd stove | $90 | Cook three dishes at once |
-| 4th stove | $220 | Cook four dishes at once |
+| Waiters 2, 3, 4 and 5 | $1500, $2500, $3500, $4500 | More waiters take orders and serve at the same time |
+| Chefs 2, 3, 4 and 5 (Meera, Kai, Rosa, Omar) | $2000, $3000, $4000, $5000 | Each extra chef makes dishes cook faster |
+| Stoves 3 and 4 | $500 each | Cook more dishes at once |
 
 When there are several waiters, each new job goes to whoever is least busy.
 

@@ -260,7 +260,7 @@ const KEY='happy-plates-3d-v1';
 const save={unlocked:1,best:{},hints:{},muted:false,coins:0,staff:{waiters:1,chefs:1,stoves:2}};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object')Object.assign(save,d)}catch(e){}
 const MAXLV=1000;
-const STAFF_RANGE={waiters:[1,3],chefs:[1,3],stoves:[2,4]};
+const STAFF_RANGE={waiters:[1,5],chefs:[1,5],stoves:[2,4]};
 function cleanSave(){
  save.unlocked=Math.min(MAXLV,Math.max(1,Math.round(+save.unlocked)||1));
  const best={};if(save.best&&typeof save.best==='object')for(const k in save.best){const n=+k,v=+save.best[k];if(n>=1&&n<=MAXLV&&Number.isFinite(v))best[n]=Math.min(5,Math.max(0,Math.round(v*2)/2))}save.best=best;
@@ -334,7 +334,7 @@ function levelCfg(n){
   stoves:save.staff.stoves,
   wspeed:Math.min(6.4,4.2+(n-1)*.15+more*.05),
   noteT:Math.max(.3,.6-(n-1)*.03),
-  cookMul:Math.max(.74,1-(n-1)*.025)*[1,.86,.74][save.staff.chefs-1],
+  cookMul:Math.max(.74,1-(n-1)*.025)*[1,.86,.74,.65,.58][save.staff.chefs-1],
   z2:Math.max(.45,.55-(n-1)*.01),
   z3:Math.min(.95,.9+(n-1)*.005),
   pat:Math.max(.85,1.7-(n-1)*.09),
@@ -362,7 +362,7 @@ function layoutStage(si){
 layoutStage(0);
 const MOFF=[[0,0],[.45,-.1],[-.35,.3],[.15,.42]];
 const PASSX=[-2.7,-1.5,-.3,.9];
-const W_HOMES=[[3.7,BACKZ],[-3.7,BACKZ],[2.4,BACKZ]];
+const W_HOMES=[[3.7,BACKZ],[-3.7,BACKZ],[2.4,BACKZ],[-2.4,BACKZ],[1.1,BACKZ]];
 const STOVEPOS={2:[1.3,2.6],3:[.75,1.7,2.65],4:[.5,1.25,2,2.75]};
 const RC=194.78;
 
@@ -468,7 +468,9 @@ function disposePerson(m){scene.remove(m.g);m.skinM.dispose()}
 const CHEF_LOOKS=[
  {name:'Chef Bruno',e:'👨‍🍳',skin:0xf6cca8,scarf:0xe0442e,apron:0x2c3e66,hat:'tall',belly:true},
  {name:'Chef Meera',e:'👩‍🍳',skin:0xc68a5e,scarf:0x2e9e94,apron:0xc9607a,hat:'short',nomust:true,st:'pony',hair:0x2b1d16},
- {name:'Chef Kai',e:'🧑‍🍳',skin:0xeab48a,scarf:0xeeb043,apron:0x3f7f5f,hat:'band',band:0xe0763a,nomust:true,gl:true}
+ {name:'Chef Kai',e:'🧑‍🍳',skin:0xeab48a,scarf:0xeeb043,apron:0x3f7f5f,hat:'band',band:0xe0763a,nomust:true,gl:true},
+ {name:'Chef Rosa',e:'👩‍🍳',skin:0xf2c4a0,scarf:0x8e5bb5,apron:0x5b3f8f,hat:'short',nomust:true,st:'bun',hair:0x7a3b1e},
+ {name:'Chef Omar',e:'👨‍🍳',skin:0x9a6644,scarf:0x2e9e94,apron:0x8a4b2a,hat:'tall',hair:0x1d1d24}
 ];
 let ROOMS=[],curStage=-1,buildRoom=()=>{};
 let T=[],STV=[],PASS=[],PREP=[],CHEFS=[],WAITERS=[],hitMeshes=[],winM=[],flameM=null,drawMenuBoard=()=>{};
@@ -630,8 +632,8 @@ function build3D(){
 
  // staff
  CHEFS=CHEF_LOOKS.map((o,i)=>{
-  const m=makePerson({chef:true,shirt:0xfbfbf9,pants:0x3a3a44,hair:0x5a3218,st:'none',...o});m.x=m.tx=m.home=[-1.6,1.3,2.4][i];m.z=-6.95;m.g.visible=i===0;scene.add(m.g);placePerson(m,0);return m});
- WAITERS=[{skin:0xf0c29c,shirt:0x26262e,hair:0x2b1d16,st:'short',bow:0xe0442e},{skin:0x8d5a3b,shirt:0x6e2639,hair:0x1d1d24,st:'bun',bow:0xeeb043},{skin:0xf8d5b8,shirt:0x2c3e66,hair:0xb8432b,st:'curly',bow:0xe0442e}].map((o,i)=>{
+  const m=makePerson({chef:true,shirt:0xfbfbf9,pants:0x3a3a44,hair:0x5a3218,st:'none',...o});m.x=m.tx=m.home=[-1.6,1.3,2.4,-2.75,-.55][i];m.z=-6.95;m.g.visible=i===0;scene.add(m.g);placePerson(m,0);return m});
+ WAITERS=[{skin:0xf0c29c,shirt:0x26262e,hair:0x2b1d16,st:'short',bow:0xe0442e},{skin:0x8d5a3b,shirt:0x6e2639,hair:0x1d1d24,st:'bun',bow:0xeeb043},{skin:0xf8d5b8,shirt:0x2c3e66,hair:0xb8432b,st:'curly',bow:0xe0442e},{skin:0xc68a5e,shirt:0x3f5e4a,hair:0x2b1d16,st:'pony',bow:0xeeb043},{skin:0xeab48a,shirt:0x5b3f8f,hair:0x7a4a2a,st:'long',bow:0xe0442e}].map((o,i)=>{
   const m=makePerson({waiter:true,pants:0x26262e,...o});m.sp=4.4;m.x=W_HOMES[i][0];m.z=W_HOMES[i][1];m.g.visible=i===0;scene.add(m.g);placePerson(m,0);
   return{m,i,q:[],cur:null,carry:null,carryT:null,note:false,home:W_HOMES[i]}});
 }
@@ -650,14 +652,16 @@ function buildStoves3D(n){
   const puffs=[0,1,2].map(i=>{const q=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex('rgba(255,255,255,.9)'),transparent:true,depthWrite:false}));q.position.set(0,1.4,0);q.visible=false;q.userData.ph=i/3;grp.add(q);return q});
   return{x,grp,fl,sp,puffs,t:null,p:0,burnt:false};
  });
- const nc=G.cfg.cooks,half=Math.ceil(STV.length/2),avg=a=>a.reduce((u,s)=>u+s.x,0)/a.length;
- CHEFS.forEach((c,i)=>{c.g.visible=i<nc});
+ const nc=G.cfg.cooks,avg=a=>a.reduce((u,s)=>u+s.x,0)/a.length;
+ CHEFS.forEach((c,i)=>{c.g.visible=i<nc;c.helper=false});
  CHEFS[0].home=-1.6;
- if(nc===2)CHEFS[1].home=avg(STV);
- if(nc===3){CHEFS[1].home=avg(STV.slice(0,half));CHEFS[2].home=avg(STV.slice(half))}
+ const cooks=CHEFS.slice(1,nc),k=Math.min(cooks.length,STV.length);
+ STV.forEach(s=>{s.chef=CHEFS[0]});
+ if(k){const per=STV.length/k;for(let j=0;j<k;j++){const grp=STV.slice(Math.round(j*per),Math.round((j+1)*per));grp.forEach(s=>{s.chef=cooks[j]});cooks[j].home=avg(grp)}}
+ cooks.slice(k).forEach((c,j)=>{c.home=[-2.75,-.55][j%2];c.helper=true});
  CHEFS.forEach(c=>{c.x=c.tx=c.home});
 }
-function chefFor(s){const nc=G.cfg.cooks;if(nc===1)return CHEFS[0];if(nc===2)return CHEFS[1];return STV.indexOf(s)<Math.ceil(STV.length/2)?CHEFS[1]:CHEFS[2]}
+function chefFor(s){return s.chef||CHEFS[0]}
 function elXY(el){const r=el.getBoundingClientRect(),q=stage.getBoundingClientRect(),k=q.width/400;return[(r.left+r.width/2-q.left)/k,(r.top+r.height/2-q.top)/k]}
 
 /* ---------- moving people around ---------- */
@@ -1145,7 +1149,7 @@ function frame(now){
   c.legL.rotation.x=moving?Math.sin(c.walkT)*.5:0;c.legR.rotation.x=-c.legL.rotation.x;
   const busy=G&&STV.some(s=>s.t&&!s.burnt&&chefFor(s)===c);
   c.armR.rotation.x=busy?-1.1+Math.sin(clock*9+ci*1.7)*.35:Math.sin(c.walkT)*.08;
-  if(ci===0&&chopT>0){chopT-=dt;c.armL.rotation.x=-1.1+Math.sin(chopT*40)*.4}else c.armL.rotation.x=-Math.sin(c.walkT)*.08;
+  if((ci===0||c.helper)&&chopT>0){chopT-=dt;c.armL.rotation.x=-1.1+Math.sin(chopT*40)*.4}else c.armL.rotation.x=-Math.sin(c.walkT)*.08;
   c.g.position.set(c.x,Math.abs(Math.sin(c.walkT*.5))*.015,c.z);c.g.rotation.y=moving?(c.tx>c.x?.5:-.5):0;
  });
  if(G){
@@ -1269,15 +1273,15 @@ ${ok?'<button class="btn alt" id="bRe">Replay level '+n+'</button>':''}
  on('bMenu',toMenu);
 }
 const SHOP=[
- {k:'waiters',icon:'🤵',max:3,price:{2:120,3:300},title:n=>`Waiters: ${n} of 3`,next:n=>`Hire waiter ${n} to take orders and serve at the same time.`},
- {k:'chefs',icon:'🧑‍🍳',max:3,price:{2:150,3:350},title:n=>`Chefs: ${n} of 3`,next:n=>`Hire ${CHEF_LOOKS[n-1].name}. More chefs cook faster.`},
- {k:'stoves',icon:'🔥',max:4,price:{3:90,4:220},title:n=>`Stoves: ${n} of 4`,next:n=>`Add stove ${n} to cook more dishes at once.`}
+ {k:'waiters',icon:'🤵',max:5,price:{2:1500,3:2500,4:3500,5:4500},title:n=>`Waiters: ${n} of 5`,next:n=>`Hire waiter ${n} to take orders and serve at the same time.`},
+ {k:'chefs',icon:'🧑‍🍳',max:5,price:{2:2000,3:3000,4:4000,5:5000},title:n=>`Chefs: ${n} of 5`,next:n=>`Hire ${CHEF_LOOKS[n-1].name}. More chefs cook faster.`},
+ {k:'stoves',icon:'🔥',max:4,price:{3:500,4:500},title:n=>`Stoves: ${n} of 4`,next:n=>`Add stove ${n} to cook more dishes at once.`}
 ];
 function showShop(back){
  if(G)G.running=false;hideHint();
  const rows=SHOP.map(it=>{
   const cur=save.staff[it.k],nx=cur+1,maxed=cur>=it.max,pr=it.price[nx],can=!maxed&&save.coins>=pr;
-  const icon=it.k==='chefs'?CHEF_LOOKS[Math.min(nx,3)-1].e:it.icon;
+  const icon=it.k==='chefs'?CHEF_LOOKS[Math.min(nx,5)-1].e:it.icon;
   return`<div class="srow"><span class="em sic">${icon}</span><div class="sd"><b>${it.title(cur)}</b><span>${maxed?'All bought. Great team!':it.next(nx)+(can?'':` <em>Need $${pr-save.coins} more.</em>`)}</span></div>${maxed?'<span class="own">Done</span>':`<button class="buy" data-k="${it.k}" ${can?'':'disabled'} aria-label="Buy for $${pr}">$${pr}</button>`}</div>`}).join('');
  ov(`<div class="card"><h1>Shop</h1>
 <p class="goal">You have <b>$${save.coins}</b> to spend</p>
