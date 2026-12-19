@@ -62,6 +62,15 @@ When there are several waiters, each new job goes to whoever is least busy.
 - If you leave in the middle of a level, the game saves where you were. Tap **Resume** on the main menu to carry on.
 - Tap **Save code** on the main menu to copy a code with your progress. Paste it on another phone or browser to load your progress there.
 
+## Android app
+
+The `android/` folder holds a small Android app (app ID `io.github.sciencewithsaurav.happyplates`) that shows the game full screen. Everything the game needs is bundled inside it, so it plays offline and asks for no permissions. It targets Android 16 (API level 36).
+
+- **Building:** the "Build Android app" GitHub workflow builds the app bundle (`.aab`) and a test APK whenever anything in `android/` changes, or when you run it from the Actions tab. The files are saved to the `android-builds` branch.
+- **Signing:** if the repository secret `ANDROID_SIGNING` is set, the bundle is signed with the upload key and is ready for Google Play. Without it, the bundle is unsigned.
+- **New version:** raise `versionCode` and `versionName` in `android/version.properties`.
+- **Store listing:** text and graphics for Google Play are in `store/`, and the privacy policy is `privacy.html`.
+
 ## Running it
 
 It's one file, `index.html`, with no build step. The 3D graphics come from [three.js](https://threejs.org/) r128, loaded from cdnjs, so the game needs an internet connection and a browser with WebGL. Open the file in a browser, or turn on GitHub Pages for this repository (Settings → Pages → deploy from the `main` branch) to play it online.
