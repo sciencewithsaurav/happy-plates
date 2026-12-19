@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Happy Plates restaurant</title>
-<meta name="claude:search" content="A 3D cartoon restaurant cooking game played by tapping. Guests and whole families walk in and sit at free tables by themselves; tap a table showing “!” so the waiter takes the order, tap the right ingredients in the kitchen, take the pan off while the ring is green and tap the plate to serve. Happy guests pay coins and unhappy ones cost stars, across levels that start very easy. Spend the money you earn in the shop to hire more waiters and chefs and buy extra stoves. A time-management diner game like Diner Dash in low-poly toon 3D.">
+<meta name="claude:search" content="A 3D cartoon restaurant cooking game played by tapping. Guests and whole families walk in and sit at free tables by themselves; tap a table showing “!” so the waiter takes the order, tap the right ingredients in the kitchen, take the pan off while the ring is green and tap the plate to serve. Happy guests pay coins and unhappy ones cost stars, across 1000 levels that start very easy, while the restaurant grows from a cozy café to a grand hall with 16 tables. Spend the money you earn in the shop to hire more waiters and chefs and buy extra stoves. A time-management diner game like Diner Dash in low-poly toon 3D.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&display=swap">
@@ -158,16 +158,22 @@ button{font:inherit;color:inherit}
 </div>
 
 <style>
-#ov{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(36,16,10,.55)}
+#ov{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto;overscroll-behavior:contain;background:rgba(36,16,10,.55)}
 #ov.on{display:flex}
-.card{position:relative;width:100%;max-width:364px;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);padding:22px 18px 16px;text-align:center;animation:pop .3s ease-out}
+.card{position:relative;margin:auto;width:100%;max-width:364px;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);padding:22px 18px 16px;text-align:center;animation:pop .3s ease-out}
 .card h1{margin:0;font:400 44px/1.05 'Lilita One',Fredoka,sans-serif;color:var(--red);text-shadow:0 3px 0 var(--ink)}
 .card p{margin:8px 0 0;font-size:16px}
 .title{padding-top:12px}
 .title #bCont{margin-top:12px}
 .title h1{font-size:46px}
 .sub{font-weight:500}
-.lvs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.lvs{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px;max-height:216px;overflow-y:auto;overscroll-behavior:contain;padding:2px 3px 8px;border-radius:14px;background:rgba(240,214,180,.35)}
+.lvbar{display:flex;align-items:center;gap:6px;margin-top:12px}
+.lvbar .pg{flex:none;width:44px;height:38px;border:3px solid var(--ink);border-radius:12px;background:#fff;box-shadow:0 3px 0 var(--ink);font-size:16px;color:var(--ink);cursor:pointer}
+.lvbar .pg:disabled{opacity:.35;cursor:default}
+.lvbar .pgl{flex:1;height:38px;border:0;border-radius:12px;background:rgba(240,214,180,.6);font:600 16px Fredoka,sans-serif;color:var(--ink);cursor:pointer}
+.lv.k b{font-size:19px}
+.lvh{grid-column:1/-1;text-align:left;font:600 14px/1.2 Fredoka,sans-serif;color:#8a5a3c;padding:6px 2px 0}
 .lv{position:relative;height:62px;border:3px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 4px 0 var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
 .lv b{font:400 24px/1 'Lilita One',Fredoka,sans-serif;color:var(--red)}
 .lv .ss{display:flex;gap:1px}
@@ -194,6 +200,11 @@ button{font:inherit;color:inherit}
 .rc .big{font-size:30px;flex:none}
 .rc b{display:block;font-size:15px;font-weight:600}
 .rc .ings{font-size:16px;letter-spacing:2px}
+.recipes.sm{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.recipes.sm .rc{flex-direction:column;gap:1px;padding:4px 2px;text-align:center}
+.recipes.sm .big{font-size:24px}
+.recipes.sm b{font-size:13px;white-space:nowrap}
+.recipes.sm .ings{font-size:13px;letter-spacing:0}
 .how{list-style:none;margin:12px 0 0;padding:0;text-align:left;display:grid;gap:6px}
 .how li{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.2}
 .how .em{flex:none;width:34px;height:34px;border-radius:50%;background:#fde3c0;display:grid;place-items:center;font-size:19px}
@@ -248,17 +259,18 @@ addEventListener('resize',fit);
 const KEY='happy-plates-3d-v1';
 const save={unlocked:1,best:{},hints:{},muted:false,coins:0,staff:{waiters:1,chefs:1,stoves:2}};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object')Object.assign(save,d)}catch(e){}
+const MAXLV=1000;
 const STAFF_RANGE={waiters:[1,3],chefs:[1,3],stoves:[2,4]};
 function cleanSave(){
- save.unlocked=Math.min(12,Math.max(1,Math.round(+save.unlocked)||1));
- const best={};if(save.best&&typeof save.best==='object')for(const k in save.best){const n=+k,v=+save.best[k];if(n>=1&&n<=12&&Number.isFinite(v))best[n]=Math.min(5,Math.max(0,Math.round(v*2)/2))}save.best=best;
+ save.unlocked=Math.min(MAXLV,Math.max(1,Math.round(+save.unlocked)||1));
+ const best={};if(save.best&&typeof save.best==='object')for(const k in save.best){const n=+k,v=+save.best[k];if(n>=1&&n<=MAXLV&&Number.isFinite(v))best[n]=Math.min(5,Math.max(0,Math.round(v*2)/2))}save.best=best;
  if(!save.hints||typeof save.hints!=='object')save.hints={};
  if(!save.staff||typeof save.staff!=='object')save.staff={};
  for(const k in STAFF_RANGE){const v=+save.staff[k],[lo,hi]=STAFF_RANGE[k];save.staff[k]=Number.isFinite(v)?Math.min(hi,Math.max(lo,Math.round(v))):lo}
  save.coins=Number.isFinite(+save.coins)?Math.max(0,Math.round(+save.coins)):0;
  save.muted=save.muted===true;
  const c=save.cp;
- if(!(c&&typeof c==='object'&&Array.isArray(c.list)&&c.list.length&&c.list.length<40&&c.list.every(x=>[1,2,3,4].includes(x))&&+c.n>=1&&+c.n<=12&&c.stats&&typeof c.stats==='object'))save.cp=null;
+ if(!(c&&typeof c==='object'&&Array.isArray(c.list)&&c.list.length&&c.list.length<=60&&c.list.every(x=>[1,2,3,4].includes(x))&&+c.n>=1&&+c.n<=MAXLV&&c.stats&&typeof c.stats==='object'))save.cp=null;
  else{save.cp={n:+c.n,list:c.list.slice(),money:Math.max(0,Math.round(+c.money)||0),stars:Math.min(5,Math.max(.5,Math.round((+c.stars||5)*2)/2)),stats:{served:+c.stats.served|0,perfect:+c.stats.perfect|0,angry:+c.stats.angry|0,wrong:+c.stats.wrong|0}};save.cp.done=Math.min(save.cp.list.length,save.cp.stats.served+save.cp.stats.angry)}
 }
 cleanSave();
@@ -303,34 +315,51 @@ const DISH={
  tempura:{e:'🍤',n:'Tempura',ing:['shrimp','egg'],price:12,cook:7.5}
 };
 const INTRO=['fries','burger','salad','pizza','omelette','sushi','curry','soup','tempura'];
-const LEVELS=12;
+const LEVELS=MAXLV;
+/* the restaurant grows: [level, tables open] */
+const TBL=[[1,2],[2,3],[3,4],[4,5],[5,6],[10,7],[12,8],[14,9],[20,10],[23,11],[26,12],[40,13],[45,14],[50,15],[55,16]];
+const tablesFor=n=>{let t=2;for(const[l,c]of TBL)if(n>=l)t=c;return t};
+const stageFor=n=>n<10?0:n<20?1:n<40?2:3;
 function levelCfg(n){
- const k=Math.min(n,10);
+ const k=Math.min(n,10),tables=tablesFor(n),more=Math.max(0,tables-6);
  return{n,
+  stage:stageFor(n),
   dishes:INTRO.slice(0,Math.min(n,9)),
-  parties:[0,3,4,5,6,6,7,7,8,8,10][k]+Math.max(0,n-10),
-  tables:[0,2,3,4,5,6,6,6,6,6,6][k],
+  parties:n<=10?[0,3,4,5,6,6,7,7,8,8,10][n]:n<=100?10+Math.floor((n-10)/4):32+Math.floor((n-100)/100),
+  tables,
   fam:n<3?0:Math.min(.45,.2+(n-3)*.04),
   couple:n<2?0:.3,
   waiters:save.staff.waiters,
   cooks:save.staff.chefs,
   stoves:save.staff.stoves,
-  wspeed:Math.min(6,4.2+(n-1)*.15),
+  wspeed:Math.min(6.4,4.2+(n-1)*.15+more*.05),
   noteT:Math.max(.3,.6-(n-1)*.03),
   cookMul:Math.max(.74,1-(n-1)*.025)*[1,.86,.74][save.staff.chefs-1],
   z2:Math.max(.45,.55-(n-1)*.01),
   z3:Math.min(.95,.9+(n-1)*.005),
   pat:Math.max(.85,1.7-(n-1)*.09),
-  gap:[Math.max(4.5,10.5-(n-1)*.6),Math.max(6.5,13-(n-1)*.6)]
+  gap:[Math.max(4.5,10.5-(n-1)*.6)-more*.05,Math.max(6.5,13-(n-1)*.6)-more*.06]
  };
 }
 let Z1=.35,Z2=.55,Z3=.9;
 
 /* ---------- places in the 3D room ---------- */
-const TDEF=[{x:-2.9,z:-1.7,n:2},{x:0,z:-1.7,n:4},{x:2.9,z:-1.7,n:2},{x:-2.9,z:1.5,n:2},{x:0,z:1.5,n:4},{x:2.9,z:1.5,n:2}];
-const UNLOCK=[3,5,0,4,2,1];
-const FRONTZ=3.9,BACKZ=-3.5,ENTX=-4.0,OUTZ=8.6;
-const QSPOT=[[-2.7,5.05],[-1.35,5.05],[0,5.05]];
+const STAGES=[
+ {name:'Cozy café',max:6,cols:[-2.9,0,2.9],rows:[-1.7,1.5],wx:5.5,big:c=>c===1,order:[3,5,0,4,2,1],cam:[1,-1.25]},
+ {name:'Bigger dining room',max:9,cols:[-2.9,0,2.9],rows:[-1.9,1.0,3.9],wx:5.5,big:c=>c===1,cam:[1.12,-.2]},
+ {name:'Wide hall',max:12,cols:[-4.35,-1.45,1.45,4.35],rows:[-1.9,1.0,3.9],wx:7,big:c=>c===1||c===2,cam:[1.25,-.25]},
+ {name:'Grand hall',max:16,cols:[-4.35,-1.45,1.45,4.35],rows:[-1.9,1.0,3.9,6.8],wx:7,big:c=>c===1||c===2,cam:[1.36,.85]}
+];
+const BACKZ=-3.5;
+let TDEF=[],UNLOCK=[],WX=5.5,FRONTZ=3.9,ENTX=-4.0,OUTZ=8.6,DOORZ=5.6,QAPP=5.3,QSPOT=[];
+function layoutStage(si){
+ const st=STAGES[si];TDEF=[];
+ st.rows.forEach((z,r)=>st.cols.forEach((x,c)=>TDEF.push({x,z,n:st.big(c,r)?4:2,r})));
+ UNLOCK=st.order||TDEF.map((d,i)=>i).sort((a,b)=>TDEF[a].r-TDEF[b].r||Math.abs(TDEF[a].x)-Math.abs(TDEF[b].x));
+ WX=st.wx;FRONTZ=st.rows[st.rows.length-1]+2.4;ENTX=-WX+1.5;OUTZ=FRONTZ+4.7;DOORZ=FRONTZ+1.7;QAPP=FRONTZ+1.4;
+ QSPOT=[1.3,2.65,4.0].map(d=>[ENTX+d,FRONTZ+1.15]);
+}
+layoutStage(0);
 const MOFF=[[0,0],[.45,-.1],[-.35,.3],[.15,.42]];
 const PASSX=[-2.7,-1.5,-.3,.9];
 const W_HOMES=[[3.7,BACKZ],[-3.7,BACKZ],[2.4,BACKZ]];
@@ -338,6 +367,21 @@ const STOVEPOS={2:[1.3,2.6],3:[.75,1.7,2.65],4:[.5,1.25,2,2.75]};
 const RC=194.78;
 
 /* ---------- 3D helpers ---------- */
+/* join the room's still parts into one mesh per material, so big rooms stay smooth on phones */
+function mergeStatic(root,keep){
+ root.updateMatrixWorld(true);
+ const groups=new Map(),done=[];
+ root.traverse(o=>{if(!o.isMesh||keep.has(o)||!o.visible)return;const key=o.material.uuid+(o.castShadow?'c':'n');let gr=groups.get(key);if(!gr)groups.set(key,gr={m:o.material,c:o.castShadow,list:[]});gr.list.push(o);done.push(o)});
+ done.forEach(o=>o.parent.remove(o));
+ groups.forEach(gr=>{
+  let n=0;
+  const parts=gr.list.map(o=>{const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);n+=g.attributes.position.count;return g});
+  const pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2);let off=0;
+  parts.forEach(g=>{const a=g.attributes;pos.set(a.position.array,off*3);if(a.normal)nor.set(a.normal.array,off*3);if(a.uv)uv.set(a.uv.array,off*2);off+=a.position.count;g.dispose()});
+  const mg=new THREE.BufferGeometry();mg.setAttribute('position',new THREE.BufferAttribute(pos,3));mg.setAttribute('normal',new THREE.BufferAttribute(nor,3));mg.setAttribute('uv',new THREE.BufferAttribute(uv,2));mg.computeBoundingSphere();
+  const me=new THREE.Mesh(mg,gr.m);me.castShadow=gr.c;me.receiveShadow=true;root.add(me);
+ });
+}
 const MC={};const M=c=>MC[c]||(MC[c]=new THREE.MeshToonMaterial({color:c}));
 const GEO={};const geo=(k,f)=>GEO[k]||(GEO[k]=f());
 function add(parent,g,m,x,y,z,cast){const me=new THREE.Mesh(g,m);me.position.set(x,y,z);me.castShadow=cast!==false;me.receiveShadow=true;parent.add(me);return me}
@@ -426,6 +470,7 @@ const CHEF_LOOKS=[
  {name:'Chef Meera',e:'👩‍🍳',skin:0xc68a5e,scarf:0x2e9e94,apron:0xc9607a,hat:'short',nomust:true,st:'pony',hair:0x2b1d16},
  {name:'Chef Kai',e:'🧑‍🍳',skin:0xeab48a,scarf:0xeeb043,apron:0x3f7f5f,hat:'band',band:0xe0763a,nomust:true,gl:true}
 ];
+let ROOMS=[],curStage=-1,buildRoom=()=>{};
 let T=[],STV=[],PASS=[],PREP=[],CHEFS=[],WAITERS=[],hitMeshes=[],winM=[],flameM=null,drawMenuBoard=()=>{};
 const gingM={},clothM={};
 function build3D(){
@@ -442,12 +487,8 @@ function build3D(){
  scene.add(dl);
 
  const floorT=ctex(256,256,(g,w,h)=>{g.fillStyle='#aea292';g.fillRect(0,0,w,h);let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;[[0,0,'#ddd5c8'],[128,0,'#d2c8ba'],[0,128,'#d2c8ba'],[128,128,'#ddd5c8']].forEach(([x,y,c])=>{g.fillStyle=c;g.fillRect(x+3,y+3,122,122);const gr=g.createLinearGradient(x,y,x+128,y+128);gr.addColorStop(0,'rgba(255,255,255,.2)');gr.addColorStop(1,'rgba(0,0,0,.05)');g.fillStyle=gr;g.fillRect(x+3,y+3,122,122);for(let i=0;i<46;i++){g.fillStyle='rgba(120,100,80,'+(.04+rnd()*.08).toFixed(2)+')';g.fillRect(x+4+rnd()*118,y+4+rnd()*118,1.6,1.6)}g.strokeStyle='rgba(140,120,100,.16)';g.lineWidth=1.2;g.beginPath();const sx=x+8+rnd()*30,sy=y+14+rnd()*90;g.moveTo(sx,sy);g.bezierCurveTo(sx+30,sy+rnd()*30-15,sx+60,sy+rnd()*40-20,sx+104,sy+rnd()*30-15);g.stroke()})},5,6.4);
- const fl=add(scene,new THREE.PlaneGeometry(11,14),new THREE.MeshToonMaterial({map:floorT}),0,0,1.7,false);fl.rotation.x=-Math.PI/2;
  const kT=ctex(64,64,g=>{g.fillStyle='#d3cec6';g.fillRect(0,0,64,64);g.fillStyle='#c4beb5';g.fillRect(0,0,32,32);g.fillRect(32,32,32,32)},14,4);
  const kf=add(scene,new THREE.PlaneGeometry(11,3.0),new THREE.MeshToonMaterial({map:kT}),0,.004,-6.4,false);kf.rotation.x=-Math.PI/2;
- const rug2=add(scene,new THREE.PlaneGeometry(1.6,4.6),M(0xbca681),ENTX,.006,6.5,false);rug2.rotation.x=-Math.PI/2;
- const rug=add(scene,new THREE.PlaneGeometry(1.3,4.6),M(0x8a6455),ENTX,.01,6.5,false);rug.rotation.x=-Math.PI/2;
- [[ENTX-.95,4.5],[ENTX+.95,4.5]].forEach(([x,z])=>{add(scene,geo('post',()=>new THREE.CylinderGeometry(.05,.05,.8,8)),M(0xa8925f),x,.4,z);add(scene,geo('postb',()=>new THREE.CylinderGeometry(.16,.18,.05,12)),M(0xa8925f),x,.025,z);add(scene,geo('postt',()=>new THREE.SphereGeometry(.08,10,8)),M(0xc2ab72),x,.82,z,false)});
 
  const wallT=ctex(128,128,g=>{g.fillStyle='#d6cdc0';g.fillRect(0,0,128,128);g.fillStyle='#cec4b6';g.fillRect(64,0,64,128);g.fillStyle='rgba(170,155,136,.55)';[[32,32],[32,96]].forEach(([x,y])=>{g.beginPath();g.moveTo(x,y-6);g.lineTo(x+6,y);g.lineTo(x,y+6);g.lineTo(x-6,y);g.fill()})});
  const tileT=ctex(64,64,g=>{g.fillStyle='#c9c4bc';g.fillRect(0,0,64,64);g.fillStyle='#e8e5df';g.fillRect(2,2,60,28);g.fillStyle='#e2ded7';g.fillRect(-30,34,60,28);g.fillRect(34,34,60,28)});
@@ -457,20 +498,7 @@ function build3D(){
  box(scene,11,.16,.03,0x95a99c,0,1.55,-7.88,false);
  const L=-5.5,Rx=5.5;
  wall(L,-6.4,3.0,WH,WH/2,Math.PI/2,tileT,.7);wall(Rx,-6.4,3.0,WH,WH/2,-Math.PI/2,tileT,.7);
- wall(L,1.9,13.6,WH,WH/2,Math.PI/2,wallT,1.1);
- wall(Rx,1.9,13.6,WH,WH/2,-Math.PI/2,wallT,1.1);
  const wain=0x7d6a5b;
- [[L+.03,1.9,13.6],[Rx-.03,1.9,13.6]].forEach(([x,z,len])=>{box(scene,.06,1.05,len,wain,x,.525,z,false);box(scene,.1,.07,len,0x9e8a78,x,1.07,z,false)});
- // windows on both side walls
- [[Rx,-1],[L,1]].forEach(([wx,sd])=>[-1.6,1.8].forEach(z=>{
-  const o=-sd*.04,ry=sd*Math.PI/2;
-  const gl=add(scene,new THREE.PlaneGeometry(1.7,1.3),new THREE.MeshBasicMaterial({color:0x8fd3f5}),wx+sd*.04,2.05,z,false);gl.rotation.y=ry;winM.push(gl.material);
-  const fx=wx+sd*.06;
-  box(scene,.1,.1,1.9,0xeee7dc,fx,2.75,z,false);box(scene,.1,.1,1.9,0xeee7dc,fx,1.35,z,false);box(scene,.1,1.5,.1,0xeee7dc,fx,2.05,z-.9,false);box(scene,.1,1.5,.1,0xeee7dc,fx,2.05,z+.9,false);box(scene,.08,1.4,.06,0xeee7dc,fx,2.05,z,false);
-  box(scene,.08,1.7,.34,0xcdb79a,wx+sd*.12,2.0,z-1.12,false);box(scene,.08,1.7,.34,0xbfa98b,wx+sd*.12,2.0,z+1.12,false);
- }));
- // plants
- [[-4.85,-3.9],[4.85,-3.9],[4.85,5.6]].forEach(([x,z])=>{add(scene,geo('pot',()=>new THREE.CylinderGeometry(.3,.22,.5,12)),M(0xa8765c),x,.25,z);[[0,.85,0,.38],[.18,.65,.12,.28],[-.17,.7,-.1,.3]].forEach(([dx,dy,dz,r])=>add(scene,new THREE.SphereGeometry(r,12,10),M(0x6f9a6a),x+dx,dy,z+dz))});
 
  // pass counter
  box(scene,7.6,1.0,.55,0x7a5c48,0,.5,-4.6);
@@ -540,32 +568,65 @@ function build3D(){
  const topDiscM=new THREE.MeshToonMaterial({map:topT});
  const folds=(q,n,amp,from)=>{const p=q.attributes.position,v=new THREE.Vector3();let top=-9,bot=9;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y>top)top=y;if(y<bot)bot=y}for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const h=(top-v.y)/(top-bot);if(h<=from)continue;const k=1+Math.sin(Math.atan2(v.x,v.z)*n)*amp*(h-from)/(1-from);p.setX(i,v.x*k);p.setZ(i,v.z*k)}q.computeVertexNormals();return q};
  const resT=labelTex(256,96,(g,w,h)=>{g.fillStyle='#3a1f17';g.beginPath();g.roundRect?g.roundRect(4,4,w-8,h-8,16):g.rect(4,4,w-8,h-8);g.fill();g.fillStyle='#fff4df';g.font='600 46px Fredoka, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Reserved',w/2,h/2+2)});
+ buildRoom=si=>{
+  layoutStage(si);
+  ROOMS.forEach(r=>{if(r)r.g.visible=false});
+  let RM=ROOMS[si];
+  if(!RM){
+   const RG=new THREE.Group();scene.add(RG);hitMeshes=[];winM=[];
+   const wallG=(x,z,len,h,y,ry,tex,per)=>{const q=add(RG,new THREE.PlaneGeometry(len,h),new THREE.MeshToonMaterial({map:retex(tex,len/per,h/per)}),x,y,z,false);q.rotation.y=ry;return q};
+   const fz=FRONTZ+4.8,flen=fz+5.3;
+   const fl=add(RG,new THREE.PlaneGeometry(2*WX,flen),new THREE.MeshToonMaterial({map:retex(floorT,2*WX/2.2,flen/2.1875)}),0,0,(fz-5.3)/2,false);fl.rotation.x=-Math.PI/2;
+   const rug2=add(RG,new THREE.PlaneGeometry(1.6,4.6),M(0xbca681),ENTX,.006,FRONTZ+2.6,false);rug2.rotation.x=-Math.PI/2;
+   const rug=add(RG,new THREE.PlaneGeometry(1.3,4.6),M(0x8a6455),ENTX,.01,FRONTZ+2.6,false);rug.rotation.x=-Math.PI/2;
+   [[ENTX-.95,FRONTZ+.6],[ENTX+.95,FRONTZ+.6]].forEach(([x,z])=>{add(RG,geo('post',()=>new THREE.CylinderGeometry(.05,.05,.8,8)),M(0xa8925f),x,.4,z);add(RG,geo('postb',()=>new THREE.CylinderGeometry(.16,.18,.05,12)),M(0xa8925f),x,.025,z);add(RG,geo('postt',()=>new THREE.SphereGeometry(.08,10,8)),M(0xc2ab72),x,.82,z,false)});
+   const wl=fz+4.9,wz=(fz-4.9)/2;
+   wallG(-WX,wz,wl,WH,WH/2,Math.PI/2,wallT,1.1);wallG(WX,wz,wl,WH,WH/2,-Math.PI/2,wallT,1.1);
+   [-WX+.03,WX-.03].forEach(x=>{box(RG,.06,1.05,wl,wain,x,.525,wz,false);box(RG,.1,.07,wl,0x9e8a78,x,1.07,wz,false)});
+   if(WX>5.5){const bl=WX-5.5,bx=(WX+5.5)/2;[-bx,bx].forEach(x=>{wallG(x,-4.9,bl,WH,WH/2,0,wallT,1.1);box(RG,bl,1.05,.06,wain,x,.525,-4.87,false);box(RG,bl,.07,.1,0x9e8a78,x,1.07,-4.85,false)})}
+   const wzs=[];for(let z=-1.6;z<=FRONTZ+.5;z+=3.4)wzs.push(z);
+   [[WX,-1],[-WX,1]].forEach(([wx,sd])=>wzs.forEach(z=>{
+    const ry=sd*Math.PI/2;
+    const gl=add(RG,new THREE.PlaneGeometry(1.7,1.3),new THREE.MeshBasicMaterial({color:0x8fd3f5}),wx+sd*.04,2.05,z,false);gl.rotation.y=ry;winM.push(gl.material);
+    const fx=wx+sd*.06;
+    box(RG,.1,.1,1.9,0xeee7dc,fx,2.75,z,false);box(RG,.1,.1,1.9,0xeee7dc,fx,1.35,z,false);box(RG,.1,1.5,.1,0xeee7dc,fx,2.05,z-.9,false);box(RG,.1,1.5,.1,0xeee7dc,fx,2.05,z+.9,false);box(RG,.08,1.4,.06,0xeee7dc,fx,2.05,z,false);
+    box(RG,.08,1.7,.34,0xcdb79a,wx+sd*.12,2.0,z-1.12,false);box(RG,.08,1.7,.34,0xbfa98b,wx+sd*.12,2.0,z+1.12,false);
+   }));
+   [[-(WX-.65),-3.9],[WX-.65,-3.9],[WX-.65,FRONTZ+1.7]].forEach(([x,z])=>{add(RG,geo('pot',()=>new THREE.CylinderGeometry(.3,.22,.5,12)),M(0xa8765c),x,.25,z);[[0,.85,0,.38],[.18,.65,.12,.28],[-.17,.7,-.1,.3]].forEach(([dx,dy,dz,r])=>add(RG,geo('leafb'+r,()=>new THREE.SphereGeometry(r,12,10)),M(0x6f9a6a),x+dx,dy,z+dz))});
  T=TDEF.map((d,i)=>{
-  const g=new THREE.Group();g.position.set(d.x,0,d.z);scene.add(g);
-  const r=d.n===2?.6:.92,nf=d.n===2?14:20;
-  add(g,geo('sk'+d.n,()=>folds(new THREE.CylinderGeometry(r,r*1.2,.77,64,8,true),nf,.045,.08)),skirtM,0,.385,0);
-  add(g,geo('skt'+d.n,()=>new THREE.CircleGeometry(r,64).rotateX(-Math.PI/2)),skirtM,0,.772,0,false);
-  add(g,geo('tp'+d.n,()=>folds(new THREE.CylinderGeometry(r*1.03,r*1.12,.24,64,4,true),nf>>1,.05,.15)),topM,0,.66,0);
-  add(g,geo('tpt'+d.n,()=>new THREE.CircleGeometry(r*1.03,64).rotateX(-Math.PI/2)),topDiscM,0,.781,0,false);
-  add(g,geo('trim'+d.n,()=>new THREE.TorusGeometry(r*1.03,.02,6,64).rotateX(Math.PI/2)),goldM,0,.781,0,false);
-  const seats=(d.n===2?[{x:-.86,z:0},{x:.86,z:0}]:[{x:-.8,z:-.8},{x:.8,z:-.8},{x:-.8,z:.8},{x:.8,z:.8}]).map(q=>({...q,ry:Math.atan2(-q.x,-q.z)}));
-  const vase=new THREE.Group();vase.position.set(0,.785,0);g.add(vase);
-  add(vase,geo('vase',()=>new THREE.CylinderGeometry(.06,.075,.18,12)),M(0xbfe0ea),0,.09,0,false);
-  [[0,.31,0,0xff6f91],[.085,.27,.04,0xffd166],[-.085,.28,.03,0x9b8cff],[.03,.26,-.085,0xff9f5a],[-.035,.25,.085,0xf7f7f7]].forEach(([x,y,z,c])=>{add(vase,geo('blm',()=>new THREE.SphereGeometry(.055,10,8)),M(c),x,y,z,false);add(vase,geo('blc',()=>new THREE.SphereGeometry(.022,8,6)),M(0xffe08a),x,y+.045,z,false)});
-  [[.1,.2,0,.6],[-.1,.2,0,-.6],[0,.2,.1,0]].forEach(([x,y,z,rz])=>{const l=add(vase,geo('leaf',()=>new THREE.SphereGeometry(.05,8,6)),M(0x5fa860),x,y,z,false);l.scale.set(.5,1.4,.3);l.rotation.z=rz});
-  seats.forEach((q,si)=>{const L=Math.hypot(q.x,q.z),ux=q.x/L,uz=q.z/L,nx=q.x*.5-uz*.22,nz=q.z*.5+ux*.22;const nk=add(g,geo('napkin',()=>new THREE.BoxGeometry(.13,.025,.2)),M(si%2?0xffd166:0xff8fa3),nx,.795,nz,false);nk.rotation.y=q.ry});
-  seats.forEach(q=>{
-   const c=new THREE.Group();c.position.set(q.x*1.06,0,q.z*1.06);c.rotation.y=q.ry;g.add(c);
-   box(c,.5,.06,.48,0x4e3a2d,0,.44,0);box(c,.44,.06,.42,CUSH,0,.49,.01);box(c,.48,.5,.07,0x5a4334,0,.75,-.22);box(c,.36,.16,.03,CUSH,0,.86,-.18,false);
-   box(c,.05,.44,.4,0x4e3a2d,-.2,.22,0);box(c,.05,.44,.4,0x4e3a2d,.2,.22,0);
-  });
-  const plates=seats.map(q=>{const px=q.x*.52,pz=q.z*.52;const pl=add(g,geo('tplate',()=>new THREE.CylinderGeometry(.19,.16,.03,18)),M(0xffffff),px,.8,pz,false);const sp=sprite('🍔',.46);sp.position.set(d.x+px,1.04,d.z+pz);scene.add(sp);pl.visible=sp.visible=false;return{pl,sp}});
-  const numT=labelTex(64,64,(q,w,h)=>{q.fillStyle='#3a1f17';q.beginPath();q.arc(32,32,28,0,Math.PI*2);q.fill();q.fillStyle='#fff4df';q.font='600 38px Fredoka, sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(String(i+1),32,35)});
-  const num=new THREE.Sprite(new THREE.SpriteMaterial({map:numT,transparent:true,depthWrite:false}));num.scale.set(.36,.36,.36);num.position.set(d.x,.9,d.z+r*1.08);scene.add(num);
-  const res=new THREE.Sprite(new THREE.SpriteMaterial({map:resT,transparent:true,depthWrite:false}));res.scale.set(1.1,.41,1);res.position.set(d.x,1.2,d.z);res.visible=false;scene.add(res);
-  const hit=new THREE.Mesh(geo('hit'+d.n,()=>new THREE.CylinderGeometry(d.n===2?1.2:1.45,d.n===2?1.2:1.45,2,10)),M(0xffffff));hit.position.set(d.x,1,d.z);hit.visible=false;hit.userData.ti=i;scene.add(hit);hitMeshes.push(hit);
-  return{i,x:d.x,z:d.z,n:d.n,g,res,num,plates,seats:seats.map(q=>({x:d.x+q.x,z:d.z+q.z,ry:q.ry,side:q.x<0?-1:1})),party:null,locked:false,freeAt:0};
- });
+    const g=new THREE.Group();g.position.set(d.x,0,d.z);RG.add(g);
+    const r=d.n===2?.6:.92,nf=d.n===2?14:20;
+    add(g,geo('sk'+d.n,()=>folds(new THREE.CylinderGeometry(r,r*1.2,.77,64,8,true),nf,.045,.08)),skirtM,0,.385,0);
+    add(g,geo('skt'+d.n,()=>new THREE.CircleGeometry(r,64).rotateX(-Math.PI/2)),skirtM,0,.772,0,false);
+    add(g,geo('tp'+d.n,()=>folds(new THREE.CylinderGeometry(r*1.03,r*1.12,.24,64,4,true),nf>>1,.05,.15)),topM,0,.66,0);
+    add(g,geo('tpt'+d.n,()=>new THREE.CircleGeometry(r*1.03,64).rotateX(-Math.PI/2)),topDiscM,0,.781,0,false);
+    add(g,geo('trim'+d.n,()=>new THREE.TorusGeometry(r*1.03,.02,6,64).rotateX(Math.PI/2)),goldM,0,.781,0,false);
+    const seats=(d.n===2?[{x:-.86,z:0},{x:.86,z:0}]:[{x:-.8,z:-.8},{x:.8,z:-.8},{x:-.8,z:.8},{x:.8,z:.8}]).map(q=>({...q,ry:Math.atan2(-q.x,-q.z)}));
+    const vase=new THREE.Group();vase.position.set(0,.785,0);g.add(vase);
+    add(vase,geo('vase',()=>new THREE.CylinderGeometry(.06,.075,.18,12)),M(0xbfe0ea),0,.09,0,false);
+    [[0,.31,0,0xff6f91],[.085,.27,.04,0xffd166],[-.085,.28,.03,0x9b8cff],[.03,.26,-.085,0xff9f5a],[-.035,.25,.085,0xf7f7f7]].forEach(([x,y,z,c])=>{add(vase,geo('blm',()=>new THREE.SphereGeometry(.055,10,8)),M(c),x,y,z,false);add(vase,geo('blc',()=>new THREE.SphereGeometry(.022,8,6)),M(0xffe08a),x,y+.045,z,false)});
+    [[.1,.2,0,.6],[-.1,.2,0,-.6],[0,.2,.1,0]].forEach(([x,y,z,rz])=>{const l=add(vase,geo('leaf',()=>new THREE.SphereGeometry(.05,8,6)),M(0x5fa860),x,y,z,false);l.scale.set(.5,1.4,.3);l.rotation.z=rz});
+    seats.forEach((q,si)=>{const L=Math.hypot(q.x,q.z),ux=q.x/L,uz=q.z/L,nx=q.x*.5-uz*.22,nz=q.z*.5+ux*.22;const nk=add(g,geo('napkin',()=>new THREE.BoxGeometry(.13,.025,.2)),M(si%2?0xffd166:0xff8fa3),nx,.795,nz,false);nk.rotation.y=q.ry});
+    seats.forEach(q=>{
+     const c=new THREE.Group();c.position.set(q.x*1.06,0,q.z*1.06);c.rotation.y=q.ry;g.add(c);
+     box(c,.5,.06,.48,0x4e3a2d,0,.44,0);box(c,.44,.06,.42,CUSH,0,.49,.01);box(c,.48,.5,.07,0x5a4334,0,.75,-.22);box(c,.36,.16,.03,CUSH,0,.86,-.18,false);
+     box(c,.05,.44,.4,0x4e3a2d,-.2,.22,0);box(c,.05,.44,.4,0x4e3a2d,.2,.22,0);
+    });
+    const plates=seats.map(q=>{const px=q.x*.52,pz=q.z*.52;const pl=add(g,geo('tplate',()=>new THREE.CylinderGeometry(.19,.16,.03,18)),M(0xffffff),px,.8,pz,false);const sp=sprite('🍔',.46);sp.position.set(d.x+px,1.04,d.z+pz);RG.add(sp);pl.visible=sp.visible=false;return{pl,sp}});
+    const numT=labelTex(64,64,(q,w,h)=>{q.fillStyle='#3a1f17';q.beginPath();q.arc(32,32,28,0,Math.PI*2);q.fill();q.fillStyle='#fff4df';q.font='600 38px Fredoka, sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(String(i+1),32,35)});
+    const num=new THREE.Sprite(new THREE.SpriteMaterial({map:numT,transparent:true,depthWrite:false}));num.scale.set(.36,.36,.36);num.position.set(d.x,.9,d.z+r*1.08);RG.add(num);
+    const res=new THREE.Sprite(new THREE.SpriteMaterial({map:resT,transparent:true,depthWrite:false}));res.scale.set(1.1,.41,1);res.position.set(d.x,1.2,d.z);res.visible=false;RG.add(res);
+    const hit=new THREE.Mesh(geo('hit'+d.n,()=>new THREE.CylinderGeometry(d.n===2?1.2:1.45,d.n===2?1.2:1.45,2,10)),M(0xffffff));hit.position.set(d.x,1,d.z);hit.visible=false;hit.userData.ti=i;RG.add(hit);hitMeshes.push(hit);
+    return{i,x:d.x,z:d.z,n:d.n,g,res,num,plates,seats:seats.map(q=>({x:d.x+q.x,z:d.z+q.z,ry:q.ry,side:q.x<0?-1:1})),party:null,locked:false,freeAt:0};
+   });
+   const keep=new Set(hitMeshes);T.forEach(t=>t.plates.forEach(q=>keep.add(q.pl)));mergeStatic(RG,keep);
+   RM=ROOMS[si]={g:RG,T,hits:hitMeshes,wins:winM};
+  }
+  RM.g.visible=true;T=RM.T;hitMeshes=RM.hits;winM=RM.wins;curStage=si;
+  const[k,zc]=STAGES[si].cam;
+  cam.position.set(0,13.2*k,zc+10.65*k);cam.lookAt(0,0,zc);cam.updateMatrixWorld(true);
+  Object.assign(dl.shadow.camera,{left:-9*k,right:9*k,top:10*k+Math.max(0,zc+1.25),bottom:-10*k-Math.max(0,zc+1.25)});dl.shadow.camera.updateProjectionMatrix();
+ };
 
  // staff
  CHEFS=CHEF_LOOKS.map((o,i)=>{
@@ -628,7 +689,7 @@ function placePerson(m,dt,extra){
  return moving;
 }
 const aisle=(tb,s)=>s.x<tb.x?tb.x-1.45:tb.x+1.45;
-function standSide(tb,w){const a=tb.x-1.45,b=tb.x+1.45;if(a<-4)return 1;if(b>4)return -1;return Math.abs(w.m.x-a)<=Math.abs(w.m.x-b)?-1:1}
+function standSide(tb,w){const a=tb.x-1.45,b=tb.x+1.45;if(a<-(WX-1.5))return 1;if(b>WX-1.5)return -1;return Math.abs(w.m.x-a)<=Math.abs(w.m.x-b)?-1:1}
 const stand=(tb,sd)=>[tb.x+sd*1.45,tb.z];
 
 /* ---------- game state ---------- */
@@ -640,6 +701,7 @@ function startLevel(n,quiet,cp){
  if(G){G.parties.slice().forEach(p=>removeParty(p))}
  tixEl.innerHTML='';ui3.querySelectorAll('.pb,.fx').forEach(e=>e.remove());
  const cfg=levelCfg(n);
+ if(cfg.stage!==curStage)buildRoom(cfg.stage);
  G={n,cfg,money:0,stars:5,parties:[],queue:[],tickets:[],cookQ:[],sel:null,list:makeList(cfg),spawned:0,spawnIn:1.2,running:false,stats:{served:0,perfect:0,angry:0,wrong:0},t:0,skyT:0,cpT:3,binEl:{},binXY:{}};
  if(cp){G.list=cp.list.slice();G.money=cp.money;G.stars=cp.stars;G.stats={...cp.stats};G.spawned=cp.done;G.resumed=true}
  const open=UNLOCK.slice(0,cfg.tables);
@@ -689,13 +751,13 @@ function toTable(p,tb){
  p.members.forEach((m,i)=>{
   const s=tb.seats[i],ax=aisle(tb,s),off=(i%2?.14:-.14);
   m.seat=s;m.seated=false;m.sitOnArrive=true;
-  m.path=[];if(m.z>5.6)m.path.push([ENTX+off,FRONTZ+off]);
+  m.path=[];if(m.z>DOORZ)m.path.push([ENTX+off,FRONTZ+off]);
   m.path.push([ax+off*.5,FRONTZ+off],[ax,s.z],[s.x,s.z]);
  });
 }
 function toQueue(p){G.queue.push(p);p.state='queue';requeue()}
 function requeue(){
- G.queue.forEach((q,qi)=>{const[sx,sz]=QSPOT[Math.min(qi,QSPOT.length-1)];q.members.forEach((m,i)=>{m.path=[];if(m.z>5.6)m.path.push([ENTX,5.3]);m.path.push([sx+MOFF[i][0],sz+MOFF[i][1]]);m.idleRy=0})});
+ G.queue.forEach((q,qi)=>{const[sx,sz]=QSPOT[Math.min(qi,QSPOT.length-1)];q.members.forEach((m,i)=>{m.path=[];if(m.z>DOORZ)m.path.push([ENTX,QAPP]);m.path.push([sx+MOFF[i][0],sz+MOFF[i][1]]);m.idleRy=0})});
 }
 function updParties(dt){
  for(const q of G.queue){const tb=freeTable(q.size);if(tb){toTable(q,tb);break}}
@@ -1108,25 +1170,47 @@ const SP='M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6
 const starsHTML=n=>Array.from({length:5},(_,i)=>{const f=Math.max(0,Math.min(1,n-i));return`<span class="sr"><svg viewBox="0 0 24 24" class="off"><path d="${SP}"/></svg><span class="fl" style="width:${f*100}%"><svg viewBox="0 0 24 24"><path d="${SP}"/></svg></span></span>`}).join('');
 const starRow=n=>starsHTML(n);
 const LOCK='<svg viewBox="0 0 24 24" width="18" height="18" fill="#8c6d58"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
+const LVPAGE=50,LVPAGES=Math.ceil(LEVELS/LVPAGE);let lvPage=0;
+function drawLevels(){
+ const box=$('#lvs');if(!box)return;
+ const a=lvPage*LVPAGE+1,z=Math.min(LEVELS,a+LVPAGE-1);let h='';
+ for(let n=a;n<=z;n++){const lk=n>save.unlocked,b=save.best[n]||0,si=[1,10,20,40].indexOf(n);
+  h+=`${si>=0?`<div class="lvh">${STAGES[si].name} · up to ${STAGES[si].max} tables</div>`:''}<button class="lv${lk?' lk':''}${n===save.unlocked?' nx':''}${n>999?' k':''}" data-n="${n}" ${lk?'aria-disabled="true"':''} aria-label="Level ${n}"><b>${n}</b>${lk?LOCK:`<span class="ss">${starRow(b)}</span>`}</button>`}
+ box.innerHTML=h;
+ $('#pgNow').textContent=`Levels ${a}–${z}`;
+ $('#pgPrev').disabled=lvPage===0;$('#pgNext').disabled=lvPage>=LVPAGES-1;
+ const nx=box.querySelector('.lv.nx');box.scrollTop=nx?Math.max(0,nx.offsetTop-80):0;
+}
 function showTitle(){
  if(G)G.running=false;hideHint();
  const cp=save.cp&&save.cp.n<=save.unlocked?save.cp:null,cont=Math.min(save.unlocked,LEVELS);
- const lv=Array.from({length:LEVELS},(_,i)=>{const n=i+1,lk=n>save.unlocked,b=save.best[n]||0;
-  return`<button class="lv${lk?' lk':''}${n===save.unlocked?' nx':''}" data-n="${n}" ${lk?'aria-disabled="true"':''} aria-label="Level ${n}"><b>${n}</b>${lk?LOCK:`<span class="ss">${starRow(b)}</span>`}</button>`}).join('');
+ lvPage=Math.floor((cont-1)/LVPAGE);
  ov(`<div class="card title">
 <div class="chefpic em">👨‍🍳</div>
 <h1>Happy Plates</h1>
 <p class="sub">Run your own 3D restaurant!</p>
 <button class="btn" id="bCont">${cp?`Resume level ${cp.n} · ${cp.stats.served} of ${cp.list.length} served`:`Play level ${cont}`}</button>
-<div class="lvs">${lv}</div>
+<div class="lvbar"><button class="pg" id="pgPrev" aria-label="Earlier levels">◀</button><button class="pgl" id="pgNow"></button><button class="pg" id="pgNext" aria-label="Later levels">▶</button></div>
+<div class="lvs" id="lvs"></div>
 <button class="btn alt" id="bShop">Shop · $${save.coins}</button>
 <div class="links"><button class="snd" id="bSnd">${sndLabel()}</button><button class="snd" id="bCode">Save code</button></div>
 </div>`);
  on('bCont',()=>{if(cp)startLevel(cp.n,false,cp);else startLevel(cont)});
  on('bCode',showCode);
  on('bShop',()=>showShop(toMenu));
- $('#ov').querySelectorAll('.lv').forEach(b=>b.addEventListener('click',()=>{audio();const n=+b.dataset.n;if(n<=save.unlocked)startLevel(n);else{toast('Finish level '+(n-1)+' first');SFX.nope()}}));
+ $('#lvs').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b)return;audio();const n=+b.dataset.n;if(n<=save.unlocked)startLevel(n);else{toast('Finish level '+(n-1)+' first');SFX.nope()}});
+ on('pgPrev',()=>{if(lvPage>0){lvPage--;drawLevels()}});
+ on('pgNext',()=>{if(lvPage<LVPAGES-1){lvPage++;drawLevels()}});
+ on('pgNow',()=>{lvPage=Math.floor((cont-1)/LVPAGE);drawLevels()});
+ drawLevels();
  on('bSnd',()=>toggleSound('bSnd'));
+}
+function grewTxt(n){
+ if(n<2)return'';
+ const t=tablesFor(n),pt=tablesFor(n-1),si=stageFor(n);
+ if(si!==stageFor(n-1))return`🎉 Your restaurant got bigger! Welcome to the ${STAGES[si].name}, with room for ${STAGES[si].max} tables.`;
+ if(t>pt)return`🪑 New table! You now have ${t} tables, so more guests can sit down.`;
+ return'';
 }
 function showIntro(){
  const c=G.cfg,nw=G.n<=9?[INTRO[G.n-1]]:[],fams=c.fam>0;
@@ -1135,9 +1219,11 @@ function showIntro(){
  ov(`<div class="card">
 <h1>Level ${G.n}</h1>
 <p class="goal">Serve <b>${G.list.length}</b> groups of guests</p>
+${grewTxt(G.n)?`<p class="newstaff grow">${grewTxt(G.n)}</p>`:''}
 ${G.resumed?`<p class="newstaff">Welcome back! You had served ${G.stats.served} of ${G.list.length} groups and earned $${G.money}. Pick up where you left off.</p>`:''}
 <div class="facts"><span>${c.tables} tables</span><span>${c.waiters} waiter${c.waiters>1?'s':''}</span><span>${c.cooks} cook${c.cooks>1?'s':''}</span><span>${c.stoves} stoves</span><span>Team skill ${G.n}</span>${fams?'<span>Families visit</span>':''}</div>
 <p class="team">Kitchen team: ${team}</p>
+${c.waiters<(c.tables>=12?3:c.tables>=9?2:1)?'<p class="tiny">Tip: more tables means more walking. Hire another waiter in the shop.</p>':''}
 ${G.n===1?`<ul class="how">
 <li><span class="em">❗</span>Guests sit by themselves. Tap a table with “!” to take the order.</li>
 <li><span class="em">🥔</span>Tap the food shown on the board, then it cooks.</li>
@@ -1145,7 +1231,7 @@ ${G.n===1?`<ul class="how">
 </ul>`:''}
 ${G.n===3?'<p>Families need the big table for four.</p>':''}
 <h3>${nw.length?'New on the menu':'On the menu'}</h3>
-<div class="recipes">${list.map(d=>`<div class="rc${list.length===1?' one':''}"><span class="em big">${d.e}</span><div><b>${d.n}</b><span class="em ings">${d.ing.map(k=>ING[k][0]).join('')}</span></div></div>`).join('')}</div>
+<div class="recipes${list.length>4?' sm':''}">${list.map(d=>`<div class="rc${list.length===1?' one':''}"><span class="em big">${d.e}</span><div><b>${list.length>4&&d.n==='Veggie soup'?'Soup':d.n}</b><span class="em ings">${d.ing.map(k=>ING[k][0]).join('')}</span></div></div>`).join('')}</div>
 <button class="btn" id="bGo">${G.resumed?'Resume':'Start'} level ${G.n}</button>
 <button class="btn alt" id="bShopI">Shop · $${save.coins}</button>
 <button class="btn alt" id="bMenu">Levels</button>
@@ -1166,9 +1252,9 @@ function showEnd(){
  const buyable=SHOP.some(it=>save.staff[it.k]<it.max&&save.coins>=it.price[save.staff[it.k]+1]);
  const nextTxt=buyable?`You have $${save.coins} saved. Visit the shop to hire help or buy a stove!`:ok&&more?'Next level: your team gets a little faster and more skilled.':'';
  ov(`<div class="card">
-<h1>${ok?(G.stars===5?'Amazing!':'Level done!'):'Oh no!'}</h1>
+<h1>${ok&&n===LEVELS?'You did it!':ok?(G.stars===5?'Amazing!':'Level done!'):'Oh no!'}</h1>
 <div class="rate">${starRow(G.stars)}</div>
-<p>${ok?(G.stars===5?'Every guest left happy.':'Keep guests happy and pick the right food to earn all 5 stars.'):'You ran out of stars. Try again!'}</p>
+<p>${ok&&n===LEVELS?'You finished all '+LEVELS+' levels! You are a master chef. Play any level again to beat your stars.':ok?(G.stars===5?'Every guest left happy.':'Keep guests happy and pick the right food to earn all 5 stars.'):'You ran out of stars. Try again!'}</p>
 <div class="earn"><b>$${G.money}</b> earned</div>
 <div class="stats"><div><b>${s.served}</b>served</div><div><b>${s.perfect}</b>perfect</div><div><b>${s.angry}</b>unhappy</div><div><b>${s.wrong}</b>mix-ups</div></div>
 ${nextTxt?`<p class="newstaff">${nextTxt}</p>`:''}
@@ -1220,7 +1306,8 @@ function showPause(){
 function pause(){if(G&&G.running){G.running=false;saveCP();hideHint();showPause()}}
 function saveCP(){if(!G||G.ok!==undefined||!(G.stats.served+G.stats.angry+G.spawned))return;save.cp={n:G.n,list:G.list.slice(),money:G.money,stars:G.stars,stats:{...G.stats},done:Math.min(G.list.length,G.stats.served+G.stats.angry)};store()}
 function showCode(){
- const data={u:save.unlocked,b:save.best,c:save.coins,s:save.staff};
+ let bs='';for(let n=1;n<=save.unlocked;n++)bs+='0123456789a'[Math.round((save.best[n]||0)*2)];
+ const data={u:save.unlocked,b:bs.replace(/0+$/,''),c:save.coins,s:save.staff};
  let code='';try{code='HP1-'+btoa(unescape(encodeURIComponent(JSON.stringify(data))))}catch(e){}
  ov(`<div class="card"><h1>Save code</h1>
 <p>Copy this code to keep your progress safe, or to move it to another phone or browser.</p>
@@ -1238,7 +1325,8 @@ function showCode(){
    if(!t.startsWith('HP1-'))throw 0;
    const d=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));
    if(!d||typeof d!=='object')throw 0;
-   save.unlocked=d.u;save.best=d.b;save.coins=d.c;save.staff=d.s;save.cp=null;cleanSave();store();
+   let bb=d.b;if(typeof bb==='string'){bb={};[...d.b].forEach((ch,i)=>{const v='0123456789a'.indexOf(ch);if(v>0)bb[i+1]=v/2})}
+   save.unlocked=d.u;save.best=bb;save.coins=d.c;save.staff=d.s;save.cp=null;cleanSave();store();
    toast('Progress loaded');SFX.coin();toMenu();
   }catch(e){toast('That code does not look right');SFX.nope()}
  });

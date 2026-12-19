@@ -14,7 +14,7 @@ Guests who get their food in time pay you, plus a tip if they're happy. If a gro
 
 ## Levels
 
-There are 12 levels. Each one starts with 5 stars. An unhappy group costs a whole star and a wrong ingredient costs half a star. You need some stars left to pass and unlock the next level. Your best stars are saved in the browser.
+There are 1000 levels, shown 50 at a time in the level list (use the arrows to flip pages). Each one starts with 5 stars. An unhappy group costs a whole star and a wrong ingredient costs half a star. You need some stars left to pass and unlock the next level. Your best stars are saved in the browser.
 
 | Level | New dish | Recipe |
 | --- | --- | --- |
@@ -27,9 +27,22 @@ There are 12 levels. Each one starts with 5 stars. An unhappy group costs a whol
 | 7 | Curry | Rice, chicken, chili |
 | 8 | Veggie soup | Carrot, potato, onion |
 | 9 | Tempura | Shrimp, egg |
-| 10–12 | Everything, busier | |
+| 10–1000 | Everything, with more tables and more guests | |
 
 Families of 3 or 4 start visiting in level 3. They need a big table for four, order two dishes and pay more. Your team also gets a little faster and more skilled each level.
+
+## Your restaurant grows
+
+As you go up the levels, the room gets bigger and new tables appear, so more guests can sit down at once. Levels also get longer, with more groups to serve: about 10 groups at level 10, 32 at level 100, and up to 41 by level 1000.
+
+| Levels | Room | Tables |
+| --- | --- | --- |
+| 1–9 | Cozy café | 2 at first, up to 6 |
+| 10–19 | Bigger dining room | 7 to 9 |
+| 20–39 | Wide hall | 10 to 12 |
+| 40–1000 | Grand hall | 13 to 16 |
+
+A big room means more walking, so hiring more waiters in the shop helps a lot.
 
 ## Shop
 
