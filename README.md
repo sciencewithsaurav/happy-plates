@@ -14,22 +14,22 @@ Guests who get their food in time pay you, plus a tip if they're happy. If a gro
 
 ## Levels
 
-There are 12 levels. Each one starts with 3 stars, and you need at least one left to pass and unlock the next level. Your best stars are saved in the browser.
+There are 12 levels. Each one starts with 5 stars, and you need at least one left to pass and unlock the next level. Your best stars are saved in the browser.
 
-| Level | New dish | Recipe |
-| --- | --- | --- |
-| 1 | Fries | Potato |
-| 2 | Burger | Bread, meat |
-| 3 | Salad | Lettuce, tomato |
-| 4 | Pizza | Dough, tomato, cheese |
-| 5 | Omelette | Egg, cheese |
-| 6 | Sushi | Rice, fish |
-| 7 | Curry | Rice, chicken, chili |
-| 8 | Veggie soup | Carrot, potato, onion |
-| 9 | Tempura | Shrimp, egg |
-| 10–12 | Everything, busier | |
+| Level | New dish | Recipe | Team |
+| --- | --- | --- | --- |
+| 1 | Fries | Potato | 1 waiter, Chef Bruno, 2 stoves |
+| 2 | Burger | Bread, meat | |
+| 3 | Salad | Lettuce, tomato | |
+| 4 | Pizza | Dough, tomato, cheese | 2nd waiter, Chef Meera, 3 stoves |
+| 5 | Omelette | Egg, cheese | |
+| 6 | Sushi | Rice, fish | |
+| 7 | Curry | Rice, chicken, chili | 3rd waiter |
+| 8 | Veggie soup | Carrot, potato, onion | Chef Kai, 4 stoves |
+| 9 | Tempura | Shrimp, egg | |
+| 10–12 | Everything, busier | | |
 
-Families of 3 or 4 start visiting in level 3. They need a big table for four, order two dishes and pay more.
+Families of 3 or 4 start visiting in level 3. They need a big table for four, order two dishes and pay more. When there are several waiters, each new job goes to whoever is least busy.
 
 ## Running it
 
