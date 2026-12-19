@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Happy Plates restaurant</title>
-<meta name="claude:search" content="A 3D cartoon restaurant cooking game played by tapping. Guests and whole families walk in and sit at free tables by themselves; tap a table showing “!” so the waiter takes the order, tap the right ingredients in the kitchen, take the pan off while the ring is green and tap the plate to serve. Happy guests pay coins and unhappy ones cost stars, across levels that start very easy and add more waiters and cooks as they get busier. A time-management diner game like Diner Dash in low-poly toon 3D.">
+<meta name="claude:search" content="A 3D cartoon restaurant cooking game played by tapping. Guests and whole families walk in and sit at free tables by themselves; tap a table showing “!” so the waiter takes the order, tap the right ingredients in the kitchen, take the pan off while the ring is green and tap the plate to serve. Happy guests pay coins and unhappy ones cost stars, across levels that start very easy. Spend the money you earn in the shop to hire more waiters and chefs and buy extra stoves. A time-management diner game like Diner Dash in low-poly toon 3D.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&display=swap">
@@ -143,7 +143,8 @@ button{font:inherit;color:inherit}
 #lg{font:700 15px Fredoka,sans-serif;white-space:nowrap}
 #ll{white-space:nowrap}
 #sp{gap:1px;padding:0 7px}
-#sp svg{width:17px;height:17px;fill:var(--gold);stroke:#9a6408;stroke-width:1;display:block}
+#sp .sr,#sp svg{width:17px;height:17px}
+#sp svg{fill:var(--gold);stroke:#9a6408;stroke-width:1;display:block}
 #sp svg.off{fill:#5e3b2c;stroke:none}
 #sp.hit{animation:shk .4s}
 #pz{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,244,223,.14);display:grid;place-items:center;cursor:pointer}
@@ -169,7 +170,8 @@ button{font:inherit;color:inherit}
 .lv{position:relative;height:62px;border:3px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 4px 0 var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
 .lv b{font:400 24px/1 'Lilita One',Fredoka,sans-serif;color:var(--red)}
 .lv .ss{display:flex;gap:1px}
-.lv .ss svg{width:11px;height:11px;fill:var(--gold);stroke:#9a6408;stroke-width:1}
+.lv .ss .sr,.lv .ss svg{width:11px;height:11px}
+.lv .ss svg{fill:var(--gold);stroke:#9a6408;stroke-width:1}
 .lv .ss svg.off{fill:#e6d2b8;stroke:none}
 .lv.lk{background:#eadbc6;box-shadow:0 4px 0 #8c6d58;border-color:#8c6d58;cursor:default}
 .lv.lk b{color:#8c6d58}
@@ -195,13 +197,25 @@ button{font:inherit;color:inherit}
 .how li{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.2}
 .how .em{flex:none;width:34px;height:34px;border-radius:50%;background:#fde3c0;display:grid;place-items:center;font-size:19px}
 .rate{margin-top:8px;display:flex;justify-content:center;gap:4px}
-.rate svg{width:42px;height:42px;fill:var(--gold);stroke:#9a6408;stroke-width:1}
+.rate .sr,.rate svg{width:42px;height:42px}
+.rate svg{fill:var(--gold);stroke:#9a6408;stroke-width:1}
 .rate svg.off{fill:#e6d2b8;stroke:none}
 .earn{margin-top:12px;font-size:16px}.earn b{font:700 30px Fredoka,sans-serif;color:var(--teal)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+.sr{position:relative;display:inline-block;flex:none}.sr svg{position:absolute;left:0;top:0;display:block}.sr .fl{position:absolute;left:0;top:0;bottom:0;overflow:hidden}
 .stats div{background:#fff;border:2px solid #f0d6b4;border-radius:14px;padding:6px 4px;font-size:14px}
 .stats b{display:block;font:700 22px Fredoka,sans-serif}
 .team{font-size:15px!important;font-weight:600}.team .em{font-size:18px}
+.shop{display:grid;gap:8px;margin-top:12px;text-align:left}
+.srow{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #f0d6b4;border-radius:14px;padding:8px 10px}
+.sic{flex:none;width:44px;height:44px;border-radius:50%;background:#fde3c0;display:grid;place-items:center;font-size:26px}
+.sd{flex:1;min-width:0}.sd b{display:block;font-size:16px}.sd span{display:block;font-size:14px;line-height:1.25}.sd em{font-style:normal;color:#b0452f;font-weight:600}
+.buy{flex:none;min-width:76px;height:44px;border:3px solid var(--ink);border-radius:12px;background:#36c96a;color:#fff;font:700 17px Fredoka,sans-serif;box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.buy:disabled{background:#e2d6c5;color:#7a6656;border-color:#b9a58f;box-shadow:none;cursor:default}
+.buy:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.buy:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.own{flex:none;font-weight:700;color:var(--teal)}
+.tiny{font-size:14px!important;opacity:.8}
 .newstaff{background:#e3f4ef;border:2px solid #9fd3c7;border-radius:14px;padding:8px 10px;font-weight:600}
 .chefpic{margin:-74px auto 0;width:84px;height:96px;display:grid;place-items:center;font-size:64px}
 </style>
@@ -228,10 +242,14 @@ addEventListener('resize',fit);
 
 /* ---------- saved progress ---------- */
 const KEY='happy-plates-3d-v1';
-const save={unlocked:1,best:{},hints:{},muted:false,coins:0};
+const save={unlocked:1,best:{},hints:{},muted:false,coins:0,staff:{waiters:1,chefs:1,stoves:2}};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object')Object.assign(save,d)}catch(e){}
 if(!save.best||typeof save.best!=='object')save.best={};
 if(!save.hints||typeof save.hints!=='object')save.hints={};
+const STAFF_RANGE={waiters:[1,3],chefs:[1,3],stoves:[2,4]};
+if(!save.staff||typeof save.staff!=='object')save.staff={};
+for(const k in STAFF_RANGE){const v=+save.staff[k],[lo,hi]=STAFF_RANGE[k];save.staff[k]=Number.isFinite(v)?Math.min(hi,Math.max(lo,Math.round(v))):lo}
+if(!Number.isFinite(+save.coins))save.coins=0;save.coins=Math.max(0,Math.round(+save.coins));
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 
 /* ---------- sound ---------- */
@@ -251,6 +269,7 @@ const SFX={
  coin:()=>{tone(988,.07,'square',.05);tone(1319,.25,'square',.05,0,.07)},
  angry:()=>tone(320,.45,'sawtooth',.08,130),
  perfect:()=>[659,784,988,1319].forEach((f,i)=>tone(f,.16,'triangle',.1,0,i*.06)),
+ ring:()=>{for(let k=0;k<3;k++){tone(1760,.09,'triangle',.13,0,k*.24);tone(2217,.09,'triangle',.13,0,k*.24+.1)}},
  burn:()=>noise(.8,.09,900),
  nope:()=>tone(260,.12,'square',.05),
  win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.11,0,i*.12)),
@@ -281,13 +300,19 @@ function levelCfg(n){
   tables:[0,2,3,4,5,6,6,6,6,6,6][k],
   fam:n<3?0:Math.min(.45,.2+(n-3)*.04),
   couple:n<2?0:.3,
-  waiters:n>=7?3:n>=4?2:1,
-  cooks:n>=8?3:n>=4?2:1,
+  waiters:save.staff.waiters,
+  cooks:save.staff.chefs,
+  stoves:save.staff.stoves,
+  wspeed:Math.min(6,4.2+(n-1)*.15),
+  noteT:Math.max(.3,.6-(n-1)*.03),
+  cookMul:Math.max(.74,1-(n-1)*.025)*[1,.86,.74][save.staff.chefs-1],
+  z2:Math.max(.45,.55-(n-1)*.01),
+  z3:Math.min(.95,.9+(n-1)*.005),
   pat:Math.max(.85,1.7-(n-1)*.09),
   gap:[Math.max(4.5,10.5-(n-1)*.6),Math.max(6.5,13-(n-1)*.6)]
  };
 }
-const Z1=.35,Z2=.55,Z3=.9;
+let Z1=.35,Z2=.55,Z3=.9;
 
 /* ---------- places in the 3D room ---------- */
 const TDEF=[{x:-2.9,z:-1.7,n:2},{x:0,z:-1.7,n:4},{x:2.9,z:-1.7,n:2},{x:-2.9,z:1.5,n:2},{x:0,z:1.5,n:4},{x:2.9,z:1.5,n:2}];
@@ -498,7 +523,9 @@ function build3D(){
 
  // tables: the same smooth two-layer cloth on every table
  const MAT=0x9ec7b8,CUSH=0x86b3a3,skirtM=M(0xf1eadf),topM=M(MAT),goldM=M(0xf7f3ea);
- const topDiscM=topM;
+ const topT=ctex(256,256,g=>{g.fillStyle='#9ec7b8';g.fillRect(0,0,256,256);const cs=['#f28b9b','#ffd166','#8fb8f2','#c39bd3','#ff9f80'];for(let i=0;i<18;i++){const a=i/18*Math.PI*2,x=128+Math.cos(a)*106,y=128+Math.sin(a)*106;g.fillStyle='#6fa58a';g.beginPath();g.ellipse(x+Math.cos(a+1.6)*9,y+Math.sin(a+1.6)*9,6,3,a+1.6,0,7);g.fill();g.fillStyle=cs[i%cs.length];for(let k=0;k<5;k++){const b=k/5*Math.PI*2+a;g.beginPath();g.arc(x+Math.cos(b)*5,y+Math.sin(b)*5,4.3,0,7);g.fill()}g.fillStyle='#fff3c4';g.beginPath();g.arc(x,y,3,0,7);g.fill()}});
+ topT.wrapS=topT.wrapT=THREE.ClampToEdgeWrapping;
+ const topDiscM=new THREE.MeshToonMaterial({map:topT});
  const folds=(q,n,amp,from)=>{const p=q.attributes.position,v=new THREE.Vector3();let top=-9,bot=9;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y>top)top=y;if(y<bot)bot=y}for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const h=(top-v.y)/(top-bot);if(h<=from)continue;const k=1+Math.sin(Math.atan2(v.x,v.z)*n)*amp*(h-from)/(1-from);p.setX(i,v.x*k);p.setZ(i,v.z*k)}q.computeVertexNormals();return q};
  const resT=labelTex(256,96,(g,w,h)=>{g.fillStyle='#3a1f17';g.beginPath();g.roundRect?g.roundRect(4,4,w-8,h-8,16):g.rect(4,4,w-8,h-8);g.fill();g.fillStyle='#fff4df';g.font='600 46px Fredoka, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Reserved',w/2,h/2+2)});
  T=TDEF.map((d,i)=>{
@@ -511,7 +538,10 @@ function build3D(){
   add(g,geo('trim'+d.n,()=>new THREE.TorusGeometry(r*1.03,.02,6,64).rotateX(Math.PI/2)),goldM,0,.781,0,false);
   const seats=(d.n===2?[{x:-.86,z:0},{x:.86,z:0}]:[{x:-.8,z:-.8},{x:.8,z:-.8},{x:-.8,z:.8},{x:.8,z:.8}]).map(q=>({...q,ry:Math.atan2(-q.x,-q.z)}));
   const vase=new THREE.Group();vase.position.set(0,.785,0);g.add(vase);
-  add(vase,geo('vase',()=>new THREE.CylinderGeometry(.05,.06,.16,10)),M(0xd9e8ec),0,.08,0,false);add(vase,geo('flw',()=>new THREE.SphereGeometry(.08,10,8)),M(0xf3b8a8),0,.22,0,false);
+  add(vase,geo('vase',()=>new THREE.CylinderGeometry(.06,.075,.18,12)),M(0xbfe0ea),0,.09,0,false);
+  [[0,.31,0,0xff6f91],[.085,.27,.04,0xffd166],[-.085,.28,.03,0x9b8cff],[.03,.26,-.085,0xff9f5a],[-.035,.25,.085,0xf7f7f7]].forEach(([x,y,z,c])=>{add(vase,geo('blm',()=>new THREE.SphereGeometry(.055,10,8)),M(c),x,y,z,false);add(vase,geo('blc',()=>new THREE.SphereGeometry(.022,8,6)),M(0xffe08a),x,y+.045,z,false)});
+  [[.1,.2,0,.6],[-.1,.2,0,-.6],[0,.2,.1,0]].forEach(([x,y,z,rz])=>{const l=add(vase,geo('leaf',()=>new THREE.SphereGeometry(.05,8,6)),M(0x5fa860),x,y,z,false);l.scale.set(.5,1.4,.3);l.rotation.z=rz});
+  seats.forEach((q,si)=>{const L=Math.hypot(q.x,q.z),ux=q.x/L,uz=q.z/L,nx=q.x*.5-uz*.22,nz=q.z*.5+ux*.22;const nk=add(g,geo('napkin',()=>new THREE.BoxGeometry(.13,.025,.2)),M(si%2?0xffd166:0xff8fa3),nx,.795,nz,false);nk.rotation.y=q.ry});
   seats.forEach(q=>{
    const c=new THREE.Group();c.position.set(q.x*1.06,0,q.z*1.06);c.rotation.y=q.ry;g.add(c);
    box(c,.5,.06,.48,0x4e3a2d,0,.44,0);box(c,.44,.06,.42,CUSH,0,.49,.01);box(c,.48,.5,.07,0x5a4334,0,.75,-.22);box(c,.36,.16,.03,CUSH,0,.86,-.18,false);
@@ -598,14 +628,15 @@ function startLevel(n,quiet){
  if(G){G.parties.slice().forEach(p=>removeParty(p))}
  tixEl.innerHTML='';ui3.querySelectorAll('.pb,.fx').forEach(e=>e.remove());
  const cfg=levelCfg(n);
- G={n,cfg,money:0,stars:5,parties:[],queue:[],tickets:[],cookQ:[],sel:null,list:makeList(cfg),spawned:0,spawnIn:1.2,running:false,stats:{served:0,perfect:0,angry:0},t:0,skyT:0,binEl:{},binXY:{}};
+ G={n,cfg,money:0,stars:5,parties:[],queue:[],tickets:[],cookQ:[],sel:null,list:makeList(cfg),spawned:0,spawnIn:1.2,running:false,stats:{served:0,perfect:0,angry:0,wrong:0},t:0,skyT:0,binEl:{},binXY:{}};
  const open=UNLOCK.slice(0,cfg.tables);
  T.forEach(tb=>{tb.locked=!open.includes(tb.i);tb.party=null;tb.freeAt=0;setTableLocked(tb);tb.plates.forEach(p=>{p.pl.visible=p.sp.visible=false})});
- buildStoves3D(cfg.cooks+1);
+ buildStoves3D(cfg.stoves);
  PASS.forEach(p=>{p.t=null});
- WAITERS.forEach((w,i)=>{w.q=[];w.cur=null;w.carry=null;w.carryT=null;w.note=false;w.m.x=w.home[0];w.m.z=w.home[1];w.m.path=[];w.m.idleRy=0;w.m.g.visible=i<cfg.waiters;w.m.tray.visible=false;placePerson(w.m,0)});
+ WAITERS.forEach((w,i)=>{w.q=[];w.cur=null;w.carry=null;w.carryT=null;w.note=false;w.m.sp=cfg.wspeed;w.m.x=w.home[0];w.m.z=w.home[1];w.m.path=[];w.m.idleRy=0;w.m.g.visible=i<cfg.waiters;w.m.tray.visible=false;placePerson(w.m,0)});
+ Z2=cfg.z2;Z3=cfg.z3;
  buildBins();buildStoveButtons();buildBadges();
- hud={};$('#sp').innerHTML=STAR.repeat(5);
+ hud={};
  drawBoard();renderHUD();hideHint();updSky(0);drawMenuBoard(cfg.dishes);
  if(!quiet)showIntro();
 }
@@ -750,7 +781,7 @@ function takeOrder(p){
  const a1={};
  enqueue({p,steps:[
   {go:w=>{a1.sd=standSide(p.table,w);return stand(p.table,a1.sd)},face:()=>-a1.sd*Math.PI/2},
-  {wait:.6,note:true},
+  {wait:G.cfg.noteT,note:true},
   {do:()=>{p.pending=false;p.state='wait';p.p=Math.min(1,p.p+.25);p.dishes.forEach(d=>newTicket(p,d));SFX.order()}}
  ],valid:()=>!p.left&&p.state==='ready',cancel:()=>{p.pending=false}},p.table.x,p.table.z);
 }
@@ -839,14 +870,14 @@ function buildBins(){
  });
 }
 const seg=(a,b,c)=>`<circle r="31" fill="none" stroke="${c}" stroke-width="7" stroke-dasharray="0 ${(a*RC).toFixed(2)} ${((b-a)*RC).toFixed(2)} ${RC}"/>`;
-const STOVE_HTML=`<div class="gw"></div><svg viewBox="-36 -36 72 72" width="72" height="72"><circle r="23" fill="#41454d"/><circle r="19.5" fill="#202227"/><path d="M-14,-10 A17,17 0 0 1 4,-17" stroke="rgba(255,255,255,.18)" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span class="fd em"></span><svg class="rg" viewBox="-36 -36 72 72" width="72" height="72"><g transform="rotate(-90)"><circle r="31" fill="none" stroke="rgba(10,10,14,.6)" stroke-width="10"/>${seg(0,Z1,'#9aa3a8')}${seg(Z1,Z2,'#ffcf3f')}${seg(Z2,Z3,'#38d46a')}${seg(Z3,1,'#ff7a35')}<circle class="tr" r="31" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="0 ${RC}" opacity=".85"/></g><g class="kn"><circle cx="0" cy="-31" r="6.5" fill="#fff" stroke="#1f2126" stroke-width="2.5"/></g></svg><div class="lb"></div>`;
+const stoveHTML=()=>`<div class="gw"></div><svg viewBox="-36 -36 72 72" width="72" height="72"><circle r="23" fill="#41454d"/><circle r="19.5" fill="#202227"/><path d="M-14,-10 A17,17 0 0 1 4,-17" stroke="rgba(255,255,255,.18)" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span class="fd em"></span><svg class="rg" viewBox="-36 -36 72 72" width="72" height="72"><g transform="rotate(-90)"><circle r="31" fill="none" stroke="rgba(10,10,14,.6)" stroke-width="10"/>${seg(0,Z1,'#9aa3a8')}${seg(Z1,Z2,'#ffcf3f')}${seg(Z2,Z3,'#38d46a')}${seg(Z3,1,'#ff7a35')}<circle class="tr" r="31" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="0 ${RC}" opacity=".85"/></g><g class="kn"><circle cx="0" cy="-31" r="6.5" fill="#fff" stroke="#1f2126" stroke-width="2.5"/></g></svg><div class="lb"></div>`;
 function buildStoveButtons(){
  panel.querySelectorAll('.sv').forEach(e=>e.remove());
  const n=STV.length,narrow=n>=4,x0=narrow?166:212,area=396-x0,size=Math.min(74,Math.floor((area-(n-1)*6)/n)),gap=n>1?(area-n*size)/(n-1):0;
  $('#board').classList.toggle('nb',narrow);
  STV.forEach((s,i)=>{
   const left=x0+i*(size+gap),top=108-size/2;
-  const el=document.createElement('div');el.className='sv';el.style.cssText=`left:${left.toFixed(1)}px;top:${top}px;width:${size}px;height:${size}px;--z:${(size/74).toFixed(3)}`;el.innerHTML=STOVE_HTML;el.setAttribute('role','button');el.setAttribute('aria-label','Stove '+(i+1));
+  const el=document.createElement('div');el.className='sv';el.style.cssText=`left:${left.toFixed(1)}px;top:${top}px;width:${size}px;height:${size}px;--z:${(size/74).toFixed(3)}`;el.innerHTML=stoveHTML();el.setAttribute('role','button');el.setAttribute('aria-label','Stove '+(i+1));
   el.querySelectorAll('svg').forEach(v=>{v.setAttribute('width',size-2);v.setAttribute('height',size-2)});
   panel.appendChild(el);Object.assign(s,{el,fd:el.querySelector('.fd'),tr:el.querySelector('.tr'),kn:el.querySelector('.kn'),lb:el.querySelector('.lb'),cls:'',lbT:'',cx:left+size/2,cy:520+top+size/2});
   el.addEventListener('pointerdown',e=>{e.preventDefault();tapStove(s)});
@@ -866,7 +897,7 @@ function tapIng(k,el){
  const t=G.sel;CHEFS[0].tx=-1.6;
  if(!t){toast(G.tickets.length?'Tap an order first':'Take an order first!');bad(el);SFX.nope();return}
  if(t.added.includes(k)){toast(`${ING[k][1]} is already in`);SFX.nope();return}
- if(!t.dish.ing.includes(k)){bad(el);SFX.wrong();toast(`Oops! No ${ING[k][1].toLowerCase()} in ${t.dish.n.toLowerCase()}`);const b=$('#board');b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');return}
+ if(!t.dish.ing.includes(k)){bad(el);SFX.wrong();G.stars=Math.max(0,G.stars-.5);G.stats.wrong++;const[wx,wy]=G.binXY[k];floatText(wx,wy-34,'−½ ★','#ff7a6a',20);toast(`Oops! No ${ING[k][1].toLowerCase()} in ${t.dish.n.toLowerCase()}`);const sp=$('#sp');sp.classList.remove('hit');void sp.offsetWidth;sp.classList.add('hit');const b=$('#board');b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');return}
  t.added.push(k);t.justAdded=k;SFX.ing();chop();
  const[bx,by]=G.binXY[k],se=$('#bslots').children[t.dish.ing.indexOf(k)],[sx,sy]=se?elXY(se):[100,637];flyEm(ING[k][0],bx,by,sx,sy,320);
  if(t.added.length===t.dish.ing.length){
@@ -880,11 +911,11 @@ let chopT=0;function chop(){chopT=.45}
 function updStoves(dt){
  for(const s of STV){
   if(!s.t&&G.cookQ.length){
-   s.t=G.cookQ.shift();s.t.state='cooking';s.p=0;s.burnt=false;markTicket(s.t);
+   s.t=G.cookQ.shift();s.t.state='cooking';s.p=0;s.burnt=false;s.rang=false;markTicket(s.t);
    if(G.sel===s.t)selectNext();
    chefFor(s).tx=s.x;SFX.sizzle();
   }
-  if(s.t&&!s.burnt){s.p+=dt/s.t.dish.cook;if(s.p>=1){s.p=1;s.burnt=true;SFX.burn();floatText(s.cx,s.cy-50,'Burnt!','#ff7a6a',18)}}
+  if(s.t&&!s.burnt){s.p+=dt/(s.t.dish.cook*G.cfg.cookMul);if(!s.rang&&s.p>=Z2){s.rang=true;SFX.ring()}if(s.p>=1){s.p=1;s.burnt=true;SFX.burn();floatText(s.cx,s.cy-50,'Burnt!','#ff7a6a',18)}}
  }
 }
 function tapStove(s){
@@ -984,7 +1015,7 @@ function renderHUD(){
  const m='$'+G.money;if(hud.m!==m){hud.m=m;$('#mon').textContent=m}
  const l='Level '+G.n;if(hud.l!==l){hud.l=l;$('#ll').textContent=l}
  const g=`${G.stats.served} of ${G.list.length} served`;if(hud.g!==g){hud.g=g;$('#lg').textContent=g}
- if(hud.st!==G.stars){hud.st=G.stars;[...$('#sp').children].forEach((e,i)=>e.classList.toggle('off',i>=G.stars))}
+ if(hud.st!==G.stars){hud.st=G.stars;$('#sp').innerHTML=starsHTML(G.stars)}
 }
 function updSky(f){
  const a=new THREE.Color(0x8fd3f5),b=new THREE.Color(0xffb27a),c=new THREE.Color(0x6a5aa8);
@@ -1059,7 +1090,9 @@ const ovHide=()=>$('#ov').classList.remove('on');
 const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.addEventListener('click',()=>{audio();fn()})};
 const sndLabel=()=>save.muted?'Sound: off':'Sound: on';
 function toggleSound(id){save.muted=!save.muted;store();const e=document.getElementById(id);if(e)e.textContent=sndLabel();if(!save.muted)SFX.pop()}
-const starRow=(n,cls)=>Array.from({length:5},(_,i)=>`<svg viewBox="0 0 24 24" class="${i<n?'':'off'}"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>`).join('');
+const SP='M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z';
+const starsHTML=n=>Array.from({length:5},(_,i)=>{const f=Math.max(0,Math.min(1,n-i));return`<span class="sr"><svg viewBox="0 0 24 24" class="off"><path d="${SP}"/></svg><span class="fl" style="width:${f*100}%"><svg viewBox="0 0 24 24"><path d="${SP}"/></svg></span></span>`}).join('');
+const starRow=n=>starsHTML(n);
 const LOCK='<svg viewBox="0 0 24 24" width="18" height="18" fill="#8c6d58"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
 function showTitle(){
  if(G)G.running=false;hideHint();
@@ -1070,23 +1103,22 @@ function showTitle(){
 <h1>Happy Plates</h1>
 <p class="sub">Run your own 3D restaurant! Pick a level.</p>
 <div class="lvs">${lv}</div>
+<button class="btn alt" id="bShop">Shop · $${save.coins}</button>
 <button class="snd" id="bSnd">${sndLabel()}</button>
 </div>`);
+ on('bShop',()=>showShop(toMenu));
  $('#ov').querySelectorAll('.lv').forEach(b=>b.addEventListener('click',()=>{audio();const n=+b.dataset.n;if(n<=save.unlocked)startLevel(n);else{toast('Finish level '+(n-1)+' first');SFX.nope()}}));
  on('bSnd',()=>toggleSound('bSnd'));
 }
 function showIntro(){
- const c=G.cfg,nw=G.n<=9?[INTRO[G.n-1]]:[],fams=c.fam>0,pc=G.n>1?levelCfg(G.n-1):null;
- const nW=pc&&c.waiters>pc.waiters,nC=pc&&c.cooks>pc.cooks,nm=nC?CHEF_LOOKS[c.cooks-1].name:'';
- const newTxt=nW&&nC?`A new waiter and ${nm} joined the team, plus an extra stove!`:nW?'A new waiter joined the team!':nC?`${nm} joined the team with an extra stove!`:'';
+ const c=G.cfg,nw=G.n<=9?[INTRO[G.n-1]]:[],fams=c.fam>0;
  const team=CHEF_LOOKS.slice(0,c.cooks).map(k=>`<span class="em">${k.e}</span> ${k.name.replace('Chef ','')}`).join(' · ');
  const list=(nw.length?nw:c.dishes).map(k=>DISH[k]);
  ov(`<div class="card">
 <h1>Level ${G.n}</h1>
 <p class="goal">Serve <b>${G.list.length}</b> groups of guests</p>
-<div class="facts"><span>${c.tables} tables</span><span>${c.waiters} waiter${c.waiters>1?'s':''}</span><span>${c.cooks} cook${c.cooks>1?'s':''}</span>${fams?'<span>Families visit</span>':''}</div>
+<div class="facts"><span>${c.tables} tables</span><span>${c.waiters} waiter${c.waiters>1?'s':''}</span><span>${c.cooks} cook${c.cooks>1?'s':''}</span><span>${c.stoves} stoves</span><span>Team skill ${G.n}</span>${fams?'<span>Families visit</span>':''}</div>
 <p class="team">Kitchen team: ${team}</p>
-${newTxt?`<p class="newstaff">${newTxt}</p>`:''}
 ${G.n===1?`<ul class="how">
 <li><span class="em">❗</span>Guests sit by themselves. Tap a table with “!” to take the order.</li>
 <li><span class="em">🥔</span>Tap the food shown on the board, then it cooks.</li>
@@ -1096,30 +1128,63 @@ ${G.n===3?'<p>Families need the big table for four.</p>':''}
 <h3>${nw.length?'New on the menu':'On the menu'}</h3>
 <div class="recipes">${list.map(d=>`<div class="rc${list.length===1?' one':''}"><span class="em big">${d.e}</span><div><b>${d.n}</b><span class="em ings">${d.ing.map(k=>ING[k][0]).join('')}</span></div></div>`).join('')}</div>
 <button class="btn" id="bGo">Start level ${G.n}</button>
+<button class="btn alt" id="bShopI">Shop · $${save.coins}</button>
 <button class="btn alt" id="bMenu">Levels</button>
 </div>`);
  on('bGo',()=>{ovHide();G.running=true;last=performance.now()});
+ on('bShopI',()=>{const n=G.n;showShop(()=>startLevel(n))});
  on('bMenu',toMenu);
 }
 function endLevel(){
  if(!G.running)return;
  G.running=false;hideHint();
- const s=G.stats,ok=G.stars>0;
- if(ok){save.best[G.n]=Math.max(save.best[G.n]||0,G.stars);save.unlocked=Math.max(save.unlocked,Math.min(LEVELS,G.n+1));store();SFX.win()}else SFX.lose();
- const n=G.n,more=n<LEVELS;
+ G.ok=G.stars>0;
+ if(G.ok){save.best[G.n]=Math.max(save.best[G.n]||0,G.stars);save.unlocked=Math.max(save.unlocked,Math.min(LEVELS,G.n+1));store();SFX.win()}else SFX.lose();
+ showEnd();
+}
+function showEnd(){
+ const s=G.stats,ok=G.ok,n=G.n,more=n<LEVELS;
+ const buyable=SHOP.some(it=>save.staff[it.k]<it.max&&save.coins>=it.price[save.staff[it.k]+1]);
+ const nextTxt=buyable?`You have $${save.coins} saved. Visit the shop to hire help or buy a stove!`:ok&&more?'Next level: your team gets a little faster and more skilled.':'';
  ov(`<div class="card">
 <h1>${ok?(G.stars===5?'Amazing!':'Level done!'):'Oh no!'}</h1>
 <div class="rate">${starRow(G.stars)}</div>
-<p>${ok?(G.stars===5?'Every guest left happy.':'Keep everyone happy to earn all 5 stars.'):'Too many guests left unhappy. Try again!'}</p>
+<p>${ok?(G.stars===5?'Every guest left happy.':'Keep guests happy and pick the right food to earn all 5 stars.'):'You ran out of stars. Try again!'}</p>
 <div class="earn"><b>$${G.money}</b> earned</div>
-<div class="stats"><div><b>${s.served}</b>served</div><div><b>${s.perfect}</b>perfect</div><div><b>${s.angry}</b>unhappy</div></div>
+<div class="stats"><div><b>${s.served}</b>served</div><div><b>${s.perfect}</b>perfect</div><div><b>${s.angry}</b>unhappy</div><div><b>${s.wrong}</b>mix-ups</div></div>
+${nextTxt?`<p class="newstaff">${nextTxt}</p>`:''}
 <button class="btn" id="bNext">${ok&&more?'Next level':ok?'Play again':'Try again'}</button>
+<button class="btn alt" id="bShopE">Shop · $${save.coins}</button>
 ${ok?'<button class="btn alt" id="bRe">Replay level '+n+'</button>':''}
 <button class="btn alt" id="bMenu">Levels</button>
 </div>`);
  on('bNext',()=>startLevel(ok&&more?n+1:n));
+ on('bShopE',()=>showShop(showEnd));
  on('bRe',()=>startLevel(n));
  on('bMenu',toMenu);
+}
+const SHOP=[
+ {k:'waiters',icon:'🤵',max:3,price:{2:120,3:300},title:n=>`Waiters: ${n} of 3`,next:n=>`Hire waiter ${n} to take orders and serve at the same time.`},
+ {k:'chefs',icon:'🧑‍🍳',max:3,price:{2:150,3:350},title:n=>`Chefs: ${n} of 3`,next:n=>`Hire ${CHEF_LOOKS[n-1].name}. More chefs cook faster.`},
+ {k:'stoves',icon:'🔥',max:4,price:{3:90,4:220},title:n=>`Stoves: ${n} of 4`,next:n=>`Add stove ${n} to cook more dishes at once.`}
+];
+function showShop(back){
+ if(G)G.running=false;hideHint();
+ const rows=SHOP.map(it=>{
+  const cur=save.staff[it.k],nx=cur+1,maxed=cur>=it.max,pr=it.price[nx],can=!maxed&&save.coins>=pr;
+  const icon=it.k==='chefs'?CHEF_LOOKS[Math.min(nx,3)-1].e:it.icon;
+  return`<div class="srow"><span class="em sic">${icon}</span><div class="sd"><b>${it.title(cur)}</b><span>${maxed?'All bought. Great team!':it.next(nx)+(can?'':` <em>Need $${pr-save.coins} more.</em>`)}</span></div>${maxed?'<span class="own">Done</span>':`<button class="buy" data-k="${it.k}" ${can?'':'disabled'} aria-label="Buy for $${pr}">$${pr}</button>`}</div>`}).join('');
+ ov(`<div class="card"><h1>Shop</h1>
+<p class="goal">You have <b>$${save.coins}</b> to spend</p>
+<div class="shop">${rows}</div>
+<p class="tiny">Serve guests to earn more money, then come back to grow your team.</p>
+<button class="btn" id="bBack">Back</button></div>`);
+ $('#ov').querySelectorAll('.buy').forEach(b=>b.addEventListener('click',()=>{
+  audio();const it=SHOP.find(x=>x.k===b.dataset.k),nx=save.staff[it.k]+1,pr=it.price[nx];
+  if(!pr||save.coins<pr){SFX.nope();return}
+  save.coins-=pr;save.staff[it.k]=nx;store();SFX.coin();showShop(back);
+ }));
+ on('bBack',back);
 }
 function showPause(){
  ov(`<div class="card"><h1>Paused</h1>
@@ -1140,7 +1205,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p')pause()});
 
 /* ---------- start, keeping progress across page updates ---------- */
 const HOT=window.claude&&window.claude.hot;
-if(HOT&&HOT.snapshot)HOT.snapshot(()=>({unlocked:save.unlocked,best:save.best,muted:save.muted,coins:save.coins}));
+if(HOT&&HOT.snapshot)HOT.snapshot(()=>({unlocked:save.unlocked,best:save.best,muted:save.muted,coins:save.coins,staff:save.staff}));
 function boot(d){
  if(d&&d.unlocked>save.unlocked)save.unlocked=d.unlocked;
  if(d&&d.best&&typeof d.best==='object')for(const k in d.best)save.best[k]=Math.max(save.best[k]||0,+d.best[k]||0);
