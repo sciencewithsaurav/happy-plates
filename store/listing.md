@@ -12,7 +12,7 @@ Welcome to Happy Plates, a cheerful 3D restaurant where you run the whole show!
 Guests and whole families walk in and find a table. Tap a table to take their order, pick the right ingredients in the kitchen, and tap the pan when the food is perfectly cooked. Serve it hot, and happy guests pay you and leave a tip!
 
 • 1000 levels that start very easy and slowly get busier
-• Cook 9 dishes: fries, burgers, salad, pizza, omelettes, sushi, curry, soup and tempura
+• Cook 31 dishes, from burgers and pizza to pancakes, dumplings and ice cream, with a new mix on the menu every level
 • Watch your restaurant grow from a cozy café into a grand hall with 16 tables
 • Spend the money you earn to hire more waiters and chefs, and to buy new stoves
 • Earn up to 5 stars in every level by keeping your guests happy

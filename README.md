@@ -16,6 +16,10 @@ Guests who get their food in time pay you, plus a tip if they're happy. If a gro
 
 There are 1000 levels, shown 50 at a time in the level list (use the arrows to flip pages). Each one starts with 5 stars. An unhappy group costs a whole star and a wrong ingredient costs half a star. You need some stars left to pass and unlock the next level. Your best stars are saved in the browser.
 
+There are 31 dishes. A new one arrives at every level up to 9, then every 3 levels from level 11 to 74.
+
+From level 10 on, each level has its own menu of 6 to 8 dishes, picked at random from every dish you've unlocked. A dish that's new in that level is always on the menu. The menu is the same each time you play that level, and the kitchen shows only the ingredients that menu needs.
+
 | Level | New dish | Recipe |
 | --- | --- | --- |
 | 1 | Fries | Potato |
@@ -27,7 +31,28 @@ There are 1000 levels, shown 50 at a time in the level list (use the arrows to f
 | 7 | Curry | Rice, chicken, chili |
 | 8 | Veggie soup | Carrot, potato, onion |
 | 9 | Tempura | Shrimp, egg |
-| 10–1000 | Everything, with more tables and more guests | |
+| 11 | Sandwich | Bread, cheese, tomato |
+| 14 | Hot dog | Bread, meat, onion |
+| 17 | Pancakes | Egg, milk, butter |
+| 20 | Taco | Dough, meat, lettuce |
+| 23 | Fried rice | Rice, egg, carrot |
+| 26 | Ice cream | Milk, chocolate |
+| 29 | Spaghetti | Dough, tomato, meat |
+| 32 | Dumplings | Dough, meat, onion |
+| 35 | Smoothie | Banana, strawberry, milk |
+| 38 | Ramen | Dough, egg, mushroom |
+| 41 | Apple pie | Apple, dough, butter |
+| 44 | Skewers | Chicken, onion, mushroom |
+| 47 | Popcorn | Corn, butter |
+| 50 | Paella | Rice, shrimp, tomato |
+| 53 | Cake | Egg, milk, strawberry |
+| 56 | Pita wrap | Dough, chicken, cucumber |
+| 59 | Donut | Dough, chocolate |
+| 62 | Bento box | Rice, chicken, broccoli |
+| 65 | Burrito | Dough, rice, avocado |
+| 68 | Waffle | Egg, milk, honey |
+| 71 | Cookies | Butter, chocolate, egg |
+| 74 | Croissant | Dough, butter |
 
 Families of 3 or 4 start visiting in level 3. They need a big table for four, order two dishes and pay more. Your team also gets a little faster and more skilled each level.
 

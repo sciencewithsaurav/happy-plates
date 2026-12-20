@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Happy Plates restaurant</title>
-<meta name="claude:search" content="A 3D cartoon restaurant cooking game played by tapping. Guests and whole families walk in and sit at free tables by themselves; tap a table showing “!” so the waiter takes the order, tap the right ingredients in the kitchen, take the pan off while the ring is green and tap the plate to serve. Happy guests pay coins and unhappy ones cost stars, across 1000 levels that start very easy, while the restaurant grows from a cozy café to a grand hall with 16 tables. Spend the money you earn in the shop to hire more waiters and chefs and buy extra stoves. A time-management diner game like Diner Dash in low-poly toon 3D.">
+<meta name="claude:search" content="A 3D cartoon restaurant cooking game played by tapping. Guests and whole families walk in and sit at free tables by themselves; tap a table showing “!” so the waiter takes the order, tap the right ingredients in the kitchen, take the pan off while the ring is green and tap the plate to serve. Happy guests pay coins and unhappy ones cost stars, and 31 dishes across 1000 levels that start very easy, while the restaurant grows from a cozy café to a grand hall with 16 tables. Spend the money you earn in the shop to hire more waiters and chefs and buy extra stoves. A time-management diner game like Diner Dash in low-poly toon 3D.">
 <style>
 @font-face{font-family:Fredoka;src:url(fonts/Fredoka.ttf) format('truetype');font-weight:300 700;font-display:swap}
 @font-face{font-family:'Lilita One';src:url(fonts/LilitaOne-Regular.ttf) format('truetype');font-display:swap}
@@ -199,6 +199,8 @@ button{font:inherit;color:inherit}
 .rc .big{font-size:30px;flex:none}
 .rc b{display:block;font-size:15px;font-weight:600}
 .rc .ings{font-size:16px;letter-spacing:2px}
+.rc.nw{box-shadow:0 0 0 3px #f2b233;position:relative}
+.rc.nw::after{content:'New!';position:absolute;top:-8px;right:-4px;background:#e0442e;color:#fff;font:700 11px Fredoka,sans-serif;padding:1px 6px;border-radius:8px}
 .recipes.sm{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .recipes.sm .rc{flex-direction:column;gap:1px;padding:4px 2px;text-align:center}
 .recipes.sm .big{font-size:24px}
@@ -303,7 +305,8 @@ const SFX={
 };
 
 /* ---------- menu and levels ---------- */
-const ING={potato:['🥔','Potato'],bread:['🍞','Bread'],meat:['🥩','Meat'],lettuce:['🥬','Lettuce'],tomato:['🍅','Tomato'],dough:['🫓','Dough'],cheese:['🧀','Cheese'],egg:['🥚','Egg'],rice:['🍚','Rice'],fish:['🐟','Fish'],chicken:['🍗','Chicken'],chili:['🌶️','Chili'],carrot:['🥕','Carrot'],onion:['🧅','Onion'],shrimp:['🦐','Shrimp']};
+const ING={potato:['🥔','Potato'],bread:['🍞','Bread'],meat:['🥩','Meat'],lettuce:['🥬','Lettuce'],tomato:['🍅','Tomato'],dough:['🫓','Dough'],cheese:['🧀','Cheese'],egg:['🥚','Egg'],rice:['🍚','Rice'],fish:['🐟','Fish'],chicken:['🍗','Chicken'],chili:['🌶️','Chili'],carrot:['🥕','Carrot'],onion:['🧅','Onion'],shrimp:['🦐','Shrimp'],
+ milk:['🥛','Milk'],butter:['🧈','Butter'],chocolate:['🍫','Chocolate'],banana:['🍌','Banana'],strawberry:['🍓','Strawberry'],mushroom:['🍄','Mushroom'],apple:['🍎','Apple'],corn:['🌽','Corn'],cucumber:['🥒','Cucumber'],broccoli:['🥦','Broccoli'],avocado:['🥑','Avocado'],honey:['🍯','Honey']};
 const ING_ORDER=Object.keys(ING);
 const DISH={
  fries:{e:'🍟',n:'Fries',ing:['potato'],price:6,cook:7},
@@ -314,9 +317,46 @@ const DISH={
  sushi:{e:'🍣',n:'Sushi',ing:['rice','fish'],price:12,cook:6.5},
  curry:{e:'🍛',n:'Curry',ing:['rice','chicken','chili'],price:14,cook:8.5},
  soup:{e:'🍲',n:'Veggie soup',ing:['carrot','potato','onion'],price:12,cook:9},
- tempura:{e:'🍤',n:'Tempura',ing:['shrimp','egg'],price:12,cook:7.5}
+ tempura:{e:'🍤',n:'Tempura',ing:['shrimp','egg'],price:12,cook:7.5},
+ sandwich:{e:'🥪',n:'Sandwich',ing:['bread','cheese','tomato'],price:11,cook:6.5},
+ hotdog:{e:'🌭',n:'Hot dog',ing:['bread','meat','onion'],price:11,cook:7},
+ pancakes:{e:'🥞',n:'Pancakes',ing:['egg','milk','butter'],price:11,cook:7},
+ taco:{e:'🌮',n:'Taco',ing:['dough','meat','lettuce'],price:12,cook:7.5},
+ friedrice:{e:'🥡',n:'Fried rice',ing:['rice','egg','carrot'],price:12,cook:8},
+ icecream:{e:'🍨',n:'Ice cream',ing:['milk','chocolate'],price:9,cook:5.5},
+ spaghetti:{e:'🍝',n:'Spaghetti',ing:['dough','tomato','meat'],price:14,cook:9},
+ dumplings:{e:'🥟',n:'Dumplings',ing:['dough','meat','onion'],price:13,cook:8.5},
+ smoothie:{e:'🥤',n:'Smoothie',ing:['banana','strawberry','milk'],price:10,cook:5},
+ ramen:{e:'🍜',n:'Ramen',ing:['dough','egg','mushroom'],price:14,cook:9},
+ applepie:{e:'🥧',n:'Apple pie',ing:['apple','dough','butter'],price:13,cook:9.5},
+ skewers:{e:'🍢',n:'Skewers',ing:['chicken','onion','mushroom'],price:13,cook:8},
+ popcorn:{e:'🍿',n:'Popcorn',ing:['corn','butter'],price:8,cook:5},
+ paella:{e:'🥘',n:'Paella',ing:['rice','shrimp','tomato'],price:15,cook:9.5},
+ cake:{e:'🍰',n:'Cake',ing:['egg','milk','strawberry'],price:14,cook:9},
+ pita:{e:'🥙',n:'Pita wrap',ing:['dough','chicken','cucumber'],price:13,cook:7.5},
+ donut:{e:'🍩',n:'Donut',ing:['dough','chocolate'],price:9,cook:6.5},
+ bento:{e:'🍱',n:'Bento box',ing:['rice','chicken','broccoli'],price:15,cook:8.5},
+ burrito:{e:'🌯',n:'Burrito',ing:['dough','rice','avocado'],price:14,cook:8},
+ waffle:{e:'🧇',n:'Waffle',ing:['egg','milk','honey'],price:12,cook:7.5},
+ cookies:{e:'🍪',n:'Cookies',ing:['butter','chocolate','egg'],price:11,cook:7},
+ croissant:{e:'🥐',n:'Croissant',ing:['dough','butter'],price:9,cook:6.5}
 };
+/* the first 9 dishes arrive one per level; after that a new dish every 3 levels from level 11 */
 const INTRO=['fries','burger','salad','pizza','omelette','sushi','curry','soup','tempura'];
+const LATER=['sandwich','hotdog','pancakes','taco','friedrice','icecream','spaghetti','dumplings','smoothie','ramen','applepie','skewers','popcorn','paella','cake','pita','donut','bento','burrito','waffle','cookies','croissant'];
+const dishUnlock=k=>{const i=INTRO.indexOf(k);return i>=0?i+1:11+LATER.indexOf(k)*3};
+const newDishesAt=n=>n<=9?[INTRO[n-1]]:LATER.filter(k=>dishUnlock(k)===n);
+/* each level gets its own shuffled menu (the same every time you play that level) */
+function menuFor(n){
+ if(n<=9)return INTRO.slice(0,n);
+ let a=(n*2654435761)>>>0;const rnd=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296};
+ const pool=INTRO.concat(LATER).filter(k=>dishUnlock(k)<=n),size=n<30?6:n<100?7:8,menu=[],ing=new Set();
+ const fresh=newDishesAt(n);
+ const rest=pool.filter(k=>!fresh.includes(k));for(let i=rest.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}
+ {const r=rest.findIndex(k=>dishUnlock(k)>n-10&&dishUnlock(k)>9);if(r>0)rest.unshift(rest.splice(r,1)[0])} /* one recent dish up front */
+ for(const k of fresh.concat(rest)){if(menu.length>=size)break;const add=DISH[k].ing.filter(x=>!ing.has(x));if(ing.size+add.length>16)continue;menu.push(k);add.forEach(x=>ing.add(x))}
+ return menu;
+}
 const LEVELS=MAXLV;
 /* the restaurant grows: [level, tables open] */
 const TBL=[[1,2],[2,3],[3,4],[4,5],[5,6],[10,7],[12,8],[14,9],[20,10],[23,11],[26,12],[40,13],[45,14],[50,15],[55,16]];
@@ -326,7 +366,7 @@ function levelCfg(n){
  const k=Math.min(n,10),tables=tablesFor(n),more=Math.max(0,tables-6);
  return{n,
   stage:stageFor(n),
-  dishes:INTRO.slice(0,Math.min(n,9)),
+  dishes:menuFor(n),
   parties:n<=10?[0,3,4,5,6,6,7,7,8,8,10][n]:n<=100?10+Math.floor((n-10)/4):32+Math.floor((n-100)/100),
   tables,
   fam:n<3?0:Math.min(.45,.2+(n-3)*.04),
@@ -1219,13 +1259,14 @@ function grewTxt(n){
  return'';
 }
 function showIntro(){
- const c=G.cfg,nw=G.n<=9?[INTRO[G.n-1]]:[],fams=c.fam>0;
+ const c=G.cfg,nw=G.n<=9?[INTRO[G.n-1]]:[],fresh=G.n>9?newDishesAt(G.n):[],fams=c.fam>0;
  const team=CHEF_LOOKS.slice(0,c.cooks).map(k=>`<span class="em">${k.e}</span> ${k.name.replace('Chef ','')}`).join(' · ');
  const list=(nw.length?nw:c.dishes).map(k=>DISH[k]);
  ov(`<div class="card">
 <h1>Level ${G.n}</h1>
 <p class="goal">Serve <b>${G.list.length}</b> groups of guests</p>
 ${grewTxt(G.n)?`<p class="newstaff grow">${grewTxt(G.n)}</p>`:''}
+${fresh.length?`<p class="newstaff">🍽️ New dish: ${fresh.map(k=>DISH[k].e+' '+DISH[k].n).join(', ')}! Check its recipe below.</p>`:''}
 ${G.resumed?`<p class="newstaff">Welcome back! You had served ${G.stats.served} of ${G.list.length} groups and earned $${G.money}. Pick up where you left off.</p>`:''}
 <div class="facts"><span>${c.tables} tables</span><span>${c.waiters} waiter${c.waiters>1?'s':''}</span><span>${c.cooks} cook${c.cooks>1?'s':''}</span><span>${c.stoves} stoves</span><span>Team skill ${G.n}</span>${fams?'<span>Families visit</span>':''}</div>
 <p class="team">Kitchen team: ${team}</p>
@@ -1237,7 +1278,7 @@ ${G.n===1?`<ul class="how">
 </ul>`:''}
 ${G.n===3?'<p>Families need the big table for four.</p>':''}
 <h3>${nw.length?'New on the menu':'On the menu'}</h3>
-<div class="recipes${list.length>4?' sm':''}">${list.map(d=>`<div class="rc${list.length===1?' one':''}"><span class="em big">${d.e}</span><div><b>${list.length>4&&d.n==='Veggie soup'?'Soup':d.n}</b><span class="em ings">${d.ing.map(k=>ING[k][0]).join('')}</span></div></div>`).join('')}</div>
+<div class="recipes${list.length>4?' sm':''}">${list.map(d=>`<div class="rc${list.length===1?' one':''}${fresh.some(k=>DISH[k]===d)?' nw':''}"><span class="em big">${d.e}</span><div><b>${list.length>4&&d.n==='Veggie soup'?'Soup':d.n}</b><span class="em ings">${d.ing.map(k=>ING[k][0]).join('')}</span></div></div>`).join('')}</div>
 <button class="btn" id="bGo">${G.resumed?'Resume':'Start'} level ${G.n}</button>
 <button class="btn alt" id="bShopI">Shop · $${save.coins}</button>
 <button class="btn alt" id="bMenu">Levels</button>
