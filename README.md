@@ -58,21 +58,21 @@ Families of 3 or 4 start visiting in level 3. They need a big table for four, or
 
 ## Your restaurant grows
 
-As you go up the levels, the room gets bigger and new tables appear, so more guests can sit down at once. Each phase also has its own soft colour palette for the floor, walls, windows, chairs and tables. Levels also get longer, with more groups to serve: about 10 groups at level 10, 32 at level 100, and up to 41 by level 1000.
+As you go up the levels, the room gets bigger and new tables appear, so more guests can sit down at once. Each phase also has its own soft colour palette, with tables, walls and floor in three contrasting colour families. Levels also get longer, with more groups to serve: about 10 groups at level 10, 32 at level 100, and up to 41 by level 1000.
 
 | Levels | Room | Tables | Look |
 | --- | --- | --- | --- |
-| 1–9 | Cozy café | 2 at first, up to 6 | Cozy sage: sage tables, warm stone tiles |
-| 10–19 | Bigger dining room | 7 to 9 | Seaside: dusty blue tables, driftwood floor, striped blue walls |
-| 20–39 | Wide hall | 10 to 12 | Peach blossom: peach tables, checkered floor, dotted peach walls |
-| 40–74 | Grand hall | 13 to 16 | Lavender: lilac tables, soft grey tiles, striped lilac walls |
-| 75–124 | Garden hall | 17 to 20 | Garden: butter-yellow tables, wood floor, leafy green walls |
-| 125–199 | Royal hall | 21 to 25 | Mint and cream: mint tables, checkered floor, mint walls |
-| 200–299 | Palace hall | 26 to 30 | Rose garden: rose tables, blush marble, damask walls |
-| 300–449 | Crystal hall | 31 to 36 | Moonlight: blue-grey tables, cool marble, gold pinstripes |
-| 450–649 | Golden hall | 37 to 42 | Autumn: terracotta tables, honey wood, warm sand walls |
-| 650–849 | Diamond hall | 43 to 49 | Forest: forest-green tables, sage tiles, leafy walls |
-| 850–1000 | Grand palace | 50 to 56 | Pearl and gold: pearl tables, cream chairs, ivory marble |
+| 1–9 | Cozy café | 2 at first, up to 6 | Sage tables, warm stone tiles, greige walls |
+| 10–19 | Bigger dining room | 7 to 9 | Dusty-blue tables, honey wood floor, warm sand walls |
+| 20–39 | Wide hall | 10 to 12 | Peach tables, grey stone floor, dotted sage walls |
+| 40–74 | Grand hall | 13 to 16 | Lilac tables, taupe tiles, butter-cream walls |
+| 75–124 | Garden hall | 17 to 20 | Butter-yellow tables, medium wood floor, sky-blue leafy walls |
+| 125–199 | Royal hall | 21 to 25 | Mint tables, cream stone floor, blush walls |
+| 200–299 | Palace hall | 26 to 30 | Rose tables, warm grey marble, sage damask walls |
+| 300–449 | Crystal hall | 31 to 36 | Blue-grey tables, walnut floor, champagne walls with gold pinstripes |
+| 450–649 | Golden hall | 37 to 42 | Terracotta tables, grey stone floor, soft teal walls |
+| 650–849 | Diamond hall | 43 to 49 | Forest-green tables, warm stone tiles, blush leafy walls |
+| 850–1000 | Grand palace | 50 to 56 | Pearl tables, dark taupe marble, slate-blue walls with gold pinstripes |
 
 From the Garden hall on, the restaurant is wider than the screen: swipe left or right on it to look around. A guest waiting at a table you can't see shows their bubble at the edge of the screen, and you can tap it there. A big room means more walking, so hiring more waiters in the shop helps a lot.
 
