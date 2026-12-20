@@ -60,7 +60,7 @@ When there are several waiters, each new job goes to whoever is least busy.
 
 - Your levels, stars, money and team are saved on your device automatically.
 - If you leave in the middle of a level, the game saves where you were. Tap **Resume** on the main menu to carry on.
-- Tap **Save code** on the main menu to copy a code with your progress. Paste it on another phone or browser to load your progress there.
+- Tap **Save code** on the main menu to get a 10-character code (like `62QEUNDNTV`) that holds your level, money and team. Type it on another phone or browser to carry on there. Stars for each level stay on the device where you earned them.
 
 ## Android app
 
