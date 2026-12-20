@@ -58,23 +58,25 @@ Families of 3 or 4 start visiting in level 3. They need a big table for four, or
 
 ## Your restaurant grows
 
-As you go up the levels, the room gets bigger and new tables appear, so more guests can sit down at once. Each phase also has its own soft colour palette, with tables, walls and floor in three contrasting colour families. Levels also get longer, with more groups to serve: about 10 groups at level 10, 32 at level 100, and up to 41 by level 1000.
+As you go up the levels, the room gets bigger and new tables appear, so more guests can sit down at once. Each phase also has its own look, inspired by warm bistros and sunny cafés: rich walls with a lighter band near the ceiling, wood trims, framed paintings and wall lamps, light tables that stand out, and a floor in a third colour. Levels also get longer, with more groups to serve: about 10 groups at level 10, 32 at level 100, and up to 41 by level 1000.
 
 | Levels | Room | Tables | Look |
 | --- | --- | --- | --- |
-| 1–9 | Cozy café | 2 at first, up to 6 | Sage tables, warm stone tiles, greige walls |
-| 10–19 | Bigger dining room | 7 to 9 | Dusty-blue tables, honey wood floor, warm sand walls |
-| 20–39 | Wide hall | 10 to 12 | Peach tables, grey stone floor, dotted sage walls |
-| 40–74 | Grand hall | 13 to 16 | Lilac tables, taupe tiles, butter-cream walls |
-| 75–124 | Garden hall | 17 to 20 | Butter-yellow tables, medium wood floor, sky-blue leafy walls |
-| 125–199 | Royal hall | 21 to 25 | Mint tables, cream stone floor, blush walls |
-| 200–299 | Palace hall | 26 to 30 | Rose tables, warm grey marble, sage damask walls |
-| 300–449 | Crystal hall | 31 to 36 | Blue-grey tables, walnut floor, champagne walls with gold pinstripes |
-| 450–649 | Golden hall | 37 to 42 | Terracotta tables, grey stone floor, soft teal walls |
-| 650–849 | Diamond hall | 43 to 49 | Forest-green tables, warm stone tiles, blush leafy walls |
-| 850–1000 | Grand palace | 50 to 56 | Pearl tables, dark taupe marble, slate-blue walls with gold pinstripes |
+| 1–9 | Cozy café | 2 at first, up to 6 | Terracotta bistro: terracotta walls, sage tables, cream and terracotta checkered floor |
+| 10–19 | Bigger dining room | 7 to 9 | Sunny teal café: cream walls with wood panelling, coral tables, teal tile floor |
+| 20–39 | Wide hall | 10 to 12 | Forest and brass: forest-green walls, blush tables, light oak floor |
+| 40–74 | Grand hall | 13 to 16 | Navy and gold: navy walls, butter tables, warm wood floor |
+| 75–124 | Garden hall | 17 to 20 | Mustard garden: mustard walls, teal tables, grey stone floor |
+| 125–199 | Royal hall | 21 to 25 | Plum velvet: plum walls, mint tables, cream marble |
+| 200–299 | Palace hall | 26 to 30 | Coral and powder blue: coral walls, powder-blue tables, light oak floor |
+| 300–449 | Crystal hall | 31 to 36 | Midnight teal: deep teal walls, pale rose tables, walnut floor |
+| 450–649 | Golden hall | 37 to 42 | Burgundy and gold: burgundy walls, champagne tables, cream and cocoa checkered floor |
+| 650–849 | Diamond hall | 43 to 49 | Emerald: emerald walls, apricot tables, pale marble |
+| 850–1000 | Grand palace | 50 to 56 | Royal blue and pearl: royal-blue walls, pearl tables, dark walnut floor |
 
 From the Garden hall on, the restaurant is wider than the screen: swipe left or right on it to look around. A guest waiting at a table you can't see shows their bubble at the edge of the screen, and you can tap it there. A big room means more walking, so hiring more waiters in the shop helps a lot.
+
+Cooking starts slow and gets a little faster with every level, reaching its fastest at level 1000. Busy levels soon need more stoves and chefs from the shop.
 
 ## Shop
 

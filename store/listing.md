@@ -13,7 +13,7 @@ Guests and whole families walk in and find a table. Tap a table to take their or
 
 • 1000 levels that start very easy and slowly get busier
 • Cook 31 dishes, from burgers and pizza to pancakes, dumplings and ice cream, with a new mix on the menu every level
-• Watch your restaurant grow in 11 phases, each with its own soft new look, from a cozy café into a grand palace with 56 tables
+• Watch your restaurant grow in 11 phases, each with its own new look, from a cozy café into a grand palace with 56 tables
 • Spend the money you earn to hire more waiters and chefs, and to buy new stoves
 • Earn up to 5 stars in every level by keeping your guests happy
 • Your progress saves automatically, so you can stop and carry on any time

@@ -385,7 +385,7 @@ function levelCfg(n){
   stoves:save.staff.stoves,
   wspeed:Math.min(6.4+Math.max(0,si-3)*.2,4.2+(n-1)*.15+more*.05),
   noteT:Math.max(.3,.6-(n-1)*.03),
-  cookMul:Math.max(.74,1-(n-1)*.025)*[1,.86,.74,.65,.58][save.staff.chefs-1],
+  cookMul:(1.6-.85*Math.pow((n-1)/(LEVELS-1),.75))*[1,.86,.74,.65,.58][save.staff.chefs-1],
   z2:Math.max(.45,.55-(n-1)*.01),
   z3:Math.min(.95,.9+(n-1)*.005),
   pat:Math.max(.85,1.7-(n-1)*.09),
@@ -401,40 +401,21 @@ const STAGE_DEF=[[1,'Cozy café',3,2],[10,'Bigger dining room',3,3],[20,'Wide ha
 /* the look of each phase: tables, chairs, floor, wallpaper, windows, plants, rug and a kitchen tint.
    In every phase the tables, walls and floor use three different colour families, so they stand apart.
    floor styles: tile, plank, check, marble. wallpaper styles: diamond, stripe, dots, leaf, damask */
+/* the look of each phase, inspired by warm bistros and sunny cafés: rich walls with a lighter band near the ceiling,
+   warm wood trims, light tables that stand out, and a floor in a third colour. floor styles: tile, plank, check, marble.
+   wallpaper styles: diamond, stripe, dots, leaf, damask */
 const THEMES=[
- {name:'sage green',look:'cozy sage',top:0x9ec7b8,cush:0x86b3a3,trim:0xf7f3ea,skirt:0xf1eadf,leaf:'#6fa58a',fl:['#f28b9b','#ffd166','#8fb8f2','#c39bd3','#ff9f80'],nap:[0xffd166,0xff8fa3],vase:0xbfe0ea,chair:[0x4e3a2d,0x5a4334],
-  floor:{style:'tile',a:'#ddd5c8',b:'#d2c8ba',grout:'#aea292'},wall:{style:'diamond',base:'#d6cdc0',alt:'#cec4b6',mark:'rgba(170,155,136,.55)'},
-  wain:0x7d6a5b,rail:0x9e8a78,frame:0xeee7dc,curt:[0xcdb79a,0xbfa98b],pot:0xa8765c,plant:0x6f9a6a,rug:[0xbca681,0x8a6455],post:0xa8925f,kTint:0xffffff,band:0x95a99c},
- {name:'seaside blue',look:'seaside',top:0xa9c2d3,cush:0x8fa8ba,trim:0xf4f1ea,skirt:0xf5f2ec,leaf:'#6e9a86',fl:['#f4f1ea','#f2d48f','#e9a9a3','#bcd3e0','#d9c3e0'],nap:[0xf4f1ea,0xe9d5a5],vase:0xd6e6ee,chair:[0xcfc3b2,0xd9cec0],
-  floor:{style:'plank',a:'#cdb391',b:'#c2a784',grout:'#a38b6a'},wall:{style:'stripe',base:'#e6dccb',alt:'#dfd4c1',mark:'rgba(255,255,255,.4)'},
-  wain:0xf0ebe2,rail:0xc9bba4,frame:0xf6f3ec,curt:[0xa9c2d3,0x96b2c6],pot:0xc9a58a,plant:0x7fa58f,rug:[0xc9d6dc,0x7f9bb0],post:0xc9b28f,kTint:0xfbf6ee,band:0xa9c2d3},
- {name:'peach',look:'peach blossom',top:0xdcae9f,cush:0xc79486,trim:0xfaf3ea,skirt:0xf7efe6,leaf:'#7a9a76',fl:['#fff7ee','#f2d48f','#a9cfc5','#f0c7b8','#c9b8dc'],nap:[0xa9cfc5,0xf6ecd8],vase:0xf2dccf,chair:[0x7a5a4a,0x86685a],
-  floor:{style:'check',a:'#d4d3cd',b:'#c7c7c0',grout:'#b0b0a8'},wall:{style:'dots',base:'#d6e0d3',alt:'#cfdacb',mark:'rgba(110,150,115,.35)'},
-  wain:0x8fa88d,rail:0xb7c7b3,frame:0xf4f2ec,curt:[0xe8d8cc,0xdcc9bb],pot:0xd59f8c,plant:0x7e9f7a,rug:[0xe9cdbf,0xb98576],post:0xb8a88a,kTint:0xf3f7f1,band:0x9fb89c},
- {name:'lavender',look:'lavender',top:0xbcb0d0,cush:0xa396ba,trim:0xf6f3f0,skirt:0xf4f1f3,leaf:'#7c9a80',fl:['#fff7ee','#f2d48f','#f0bcc8','#b9d4c8','#e8dcf0'],nap:[0xf2d48f,0xf4f1f3],vase:0xe2dcec,chair:[0x5c4b52,0x67565d],
-  floor:{style:'tile',a:'#cfc8bd',b:'#c4bcb0',grout:'#a69d90'},wall:{style:'stripe',base:'#ebe2c9',alt:'#e4dac0',mark:'rgba(255,255,255,.35)'},
-  wain:0xb9a77f,rail:0xd3c39c,frame:0xf6f3ea,curt:[0xbcb0d0,0xa99dc2],pot:0xb9a7c9,plant:0x7f9f86,rug:[0xd9d0e2,0x8f82a6],post:0xc8b38a,kTint:0xfbf7ea,band:0xbcb0d0},
- {name:'butter yellow',look:'garden',top:0xddd0a6,cush:0xc2b085,trim:0xfbf8ef,skirt:0xf7f3e6,leaf:'#6f9a6a',fl:['#ffffff','#e9a9a3','#bcd3e0','#d9c3e0','#f0c7b8'],nap:[0xbcd3a8,0xf7f3e6],vase:0xdbe6d3,chair:[0x6a523f,0x765d49],
-  floor:{style:'plank',a:'#b59a7b',b:'#aa8f70',grout:'#8a7257'},wall:{style:'leaf',base:'#d3dde6',alt:'#cbd6e0',mark:'rgba(100,140,120,.35)'},
-  wain:0x8aa0b4,rail:0xb5c4d2,frame:0xf3f4f6,curt:[0xeadfc6,0xdccfb3],pot:0xb48a6c,plant:0x6e9a68,rug:[0xd8e0cc,0x8c9f7e],post:0xb8a07a,kTint:0xf2f6fa,band:0x9fb3c4},
- {name:'mint',look:'mint and cream',top:0x9fc7bc,cush:0x80b0a3,trim:0xf6f2e8,skirt:0xf6f3ea,leaf:'#5f8f7a',fl:['#fff7ee','#f0c7b8','#f2d48f','#d9c3e0','#f4b9b2'],nap:[0xf0c7b8,0xf6f3ea],vase:0xe8efe6,chair:[0x5e4e44,0x6a594e],
-  floor:{style:'check',a:'#dbd2c4',b:'#cfc5b5',grout:'#b8ac9a'},wall:{style:'diamond',base:'#ead7d1',alt:'#e3cec7',mark:'rgba(200,140,130,.35)'},
-  wain:0xc49a91,rail:0xdcbdb5,frame:0xf6f1ee,curt:[0x9fc7bc,0x8cb8ac],pot:0xcf9f92,plant:0x6f9e88,rug:[0xdbe8e2,0x7fa89b],post:0xc0a88f,kTint:0xfbf2ef,band:0xd9b0a6},
- {name:'rose',look:'rose garden',top:0xd9b3be,cush:0xc294a2,trim:0xfaf4f2,skirt:0xf8f1ef,leaf:'#6f9478',fl:['#fff7ee','#f2d48f','#bcd3c3','#c9b8dc','#f7dbe0'],nap:[0xf7f3ee,0xbcd3c3],vase:0xf1e0e3,chair:[0x6b4f52,0x775b5e],
-  floor:{style:'marble',a:'#d8d5ce',b:'#c4c0b7',grout:'#b7b2a8'},wall:{style:'damask',base:'#d2ded1',alt:'#cbd8ca',mark:'rgba(110,150,115,.32)'},
-  wain:0x86a185,rail:0xb5c6b3,frame:0xf4f3ee,curt:[0xd9b3be,0xc8a0ad],pot:0xc99aa4,plant:0x6f9a7c,rug:[0xecd8da,0xb48892],post:0xc6ab92,kTint:0xf3f7f2,band:0x9fb59d},
- {name:'moonlight blue',look:'moonlight',top:0xa6b0d2,cush:0x8a95bd,trim:0xd9c79c,skirt:0xf3f3f6,leaf:'#6a8a86',fl:['#fffaf0','#e8d6a8','#c8d9e8','#e6c9d6','#d0c6e6'],nap:[0xe8d6a8,0xf3f3f6],vase:0xdfe3f0,chair:[0x4f4a5c,0x5a5468],
-  floor:{style:'plank',a:'#b9997a',b:'#ae8e70',grout:'#8c7158'},wall:{style:'stripe',base:'#e6dcc9',alt:'#dfd4bf',mark:'rgba(205,180,130,.5)'},
-  wain:0x8d7a64,rail:0xd9c79c,frame:0xf6f2ea,curt:[0xa6b0d2,0x939ec5],pot:0xa9b0c9,plant:0x6f9890,rug:[0xd6dbea,0x7c86a6],post:0xd9c79c,kTint:0xfaf5ec,band:0xa6b0d2},
- {name:'terracotta',look:'autumn',top:0xd1a093,cush:0xb4847a,trim:0xd9c79c,skirt:0xf6efe4,leaf:'#7c8f5f',fl:['#fff3e0','#e8c88a','#d9b38c','#c9a3a0','#e3d3b3'],nap:[0xe8c88a,0xf6efe4],vase:0xeadcc6,chair:[0x5a4030,0x664a39],
-  floor:{style:'tile',a:'#c9c7bb',b:'#bebcb0',grout:'#a29f92'},wall:{style:'diamond',base:'#cedcd8',alt:'#c6d5d1',mark:'rgba(90,135,130,.35)'},
-  wain:0x6f8f8a,rail:0xa9c0bc,frame:0xf2f4f2,curt:[0xd9b9a0,0xc9a48a],pot:0xb57c5e,plant:0x7d9466,rug:[0xe3cdb1,0xa77b5f],post:0xd9c79c,kTint:0xf1f7f6,band:0x8fb0aa},
- {name:'forest green',look:'forest',top:0x8fb8a2,cush:0x729c87,trim:0xd9c79c,skirt:0xf3f2ea,leaf:'#4f7a5f',fl:['#fff7ee','#e8d6a8','#e9b9b3','#c9d9e8','#f2e0c9'],nap:[0xe8d6a8,0xf3f2ea],vase:0xdfe8de,chair:[0x4e4436,0x5a4f40],
-  floor:{style:'tile',a:'#d8cfc2',b:'#cdc3b4',grout:'#ada190'},wall:{style:'leaf',base:'#e8d5d0',alt:'#e1cdc7',mark:'rgba(170,120,110,.3)'},
-  wain:0xb28d84,rail:0xd5b9b1,frame:0xf6f2ef,curt:[0x8fb8a2,0x7ca891],pot:0x9a8a72,plant:0x5f8a6a,rug:[0xd2ddd4,0x6f8f7a],post:0xd9c79c,kTint:0xfbf3f1,band:0xd3aaa0},
- {name:'pearl',look:'pearl and gold',top:0xe8e1d3,cush:0xc4ab7e,trim:0xd9c79c,skirt:0xf7f4ee,leaf:'#6f8f70',fl:['#e9b9b3','#e8d6a8','#c9d9e8','#d9c3e0','#f2c9b6'],nap:[0xd9c79c,0xe9b9b3],vase:0xf0ebe0,chair:[0xe8dfcf,0xf0e8da],
-  floor:{style:'marble',a:'#a89c8e',b:'#c3b9ac',grout:'#8f8376'},wall:{style:'stripe',base:'#b9c2cf',alt:'#b1bbc9',mark:'rgba(217,199,156,.55)'},
-  wain:0x6f7b8f,rail:0xd9c79c,frame:0xf6f4ef,curt:[0xe6d6b8,0xd8c6a3],pot:0xd2c19c,plant:0x6f9474,rug:[0xeee5d3,0xb39b6e],post:0xd9c79c,kTint:0xf1f3f7,band:0x9fabbd}
+ {name:'sage',look:'terracotta bistro',top:0x9ec7b8,cush:0xa9524b,trim:0xf7f3ea,skirt:0xf6f1e7,leaf:'#6fa58a',fl:['#f28b9b','#ffd166','#8fb8f2','#c39bd3','#ff9f80'],nap:[0xf2d48f,0xf6f1e7],vase:0xd8eef0,chair:[0x8a5a35,0x9a6a42],floor:{style:'check',a:'#ebdcc6',b:'#c99278',grout:'#b98168'},wall:{style:'stripe',base:'#c06a5a',alt:'#b96455',mark:'rgba(255,220,200,.12)'},upper:0xd8a596,wain:0x9a6a3e,rail:0xc9934f,crown:0xd9a75e,frame:0xd4a056,curt:[0xf0e2c8,0xe4d2b2],pot:0x8a5a35,plant:0x6f9a6a,rug:[0xd9b48a,0x8a4a3e],post:0xc9934f,kTint:0xfbeee9,band:0xc06a5a,art:['#f2d48f','#8fb8a2','#e9a07f','#9cb8d6','#fff3dc'],lamp:0xffe4b0},
+ {name:'coral',look:'sunny teal café',top:0xd98273,cush:0xd6a95a,trim:0xfbf6ec,skirt:0xf7f1e6,leaf:'#6e9a76',fl:['#fff7ee','#f2d48f','#9fd0cc','#ffffff','#f0c7b8'],nap:[0xfff3dc,0x9fd0cc],vase:0xe0f0ee,chair:[0x9a6a42,0xa77650],floor:{style:'check',a:'#86b2ad',b:'#a9cac5',grout:'#729d98'},wall:{style:'stripe',base:'#ecdcb6',alt:'#e6d4ac',mark:'rgba(180,140,80,.18)'},upper:0xf1e6cc,wain:0xa77650,rail:0x8a5a35,crown:0x9a6a42,frame:0xb07a4a,curt:[0xd98273,0xc97264],pot:0xd98273,plant:0x6e9a68,rug:[0x9fd0cc,0x4f8f8b],post:0xb07a4a,kTint:0xfdf7ea,band:0x7fb7b3,art:['#d98273','#7fb7b3','#f2d48f','#6f8f6a','#fff7ee'],lamp:0xfff0c8},
+ {name:'blush',look:'forest and brass',top:0xecbfb6,cush:0xd2a64f,trim:0xfbf5ee,skirt:0xf7f0e8,leaf:'#6f8f6a',fl:['#fff7ee','#f2d48f','#c9d9e8','#f0c7b8','#ffffff'],nap:[0xd2a64f,0xfbf5ee],vase:0xf2e2dc,chair:[0x5e4230,0x6b4c38],floor:{style:'plank',a:'#d8c4a4',b:'#cdb897',grout:'#ad9775'},wall:{style:'diamond',base:'#5f8a70',alt:'#5a846b',mark:'rgba(230,210,150,.28)'},upper:0x7fa58c,wain:0x5e4230,rail:0xc9a25a,crown:0xc9a25a,frame:0xc9a25a,curt:[0xecdcc2,0xdecaa8],pot:0xc9a25a,plant:0x5f8f62,rug:[0xe8c9a8,0x6f8a5a],post:0xc9a25a,kTint:0xf3f7f2,band:0x5f8a70,art:['#ecbfb6','#d2a64f','#8fb8a2','#c9d9e8','#f7f0e8'],lamp:0xffe4b0},
+ {name:'butter',look:'navy and gold',top:0xf0dfa8,cush:0x4a5d82,trim:0xd2ac5c,skirt:0xf8f3e6,leaf:'#6f8f70',fl:['#ffffff','#e9a9a3','#c9d9e8','#d9c3e0','#f2c9b6'],nap:[0x4a5d82,0xf8f3e6],vase:0xeef0f4,chair:[0x5a4030,0x664a39],floor:{style:'plank',a:'#b89b7a',b:'#ad9070',grout:'#8d7357'},wall:{style:'stripe',base:'#4a5d80',alt:'#46597a',mark:'rgba(225,195,120,.35)'},upper:0x62769a,wain:0x5a4030,rail:0xd2ac5c,crown:0xd2ac5c,frame:0xd2ac5c,curt:[0xf0dfa8,0xe2cf92],pot:0xd2ac5c,plant:0x6f9474,rug:[0xece3cf,0x4a5d82],post:0xd2ac5c,kTint:0xf2f4f8,band:0x4a5d80,art:['#f0dfa8','#e9a9a3','#8fb8a2','#c9d9e8','#fff8ec'],lamp:0xfff0c8},
+ {name:'teal',look:'mustard garden',top:0x8cc0ba,cush:0x5f9a94,trim:0xfbf8ef,skirt:0xf7f3e6,leaf:'#5f8a5a',fl:['#ffffff','#f0c7b8','#f2d48f','#e9a9a3','#d9c3e0'],nap:[0xfbf8ef,0xf0c7b8],vase:0xe6f2ef,chair:[0x6a523f,0x765d49],floor:{style:'tile',a:'#d6d5c8',b:'#cbcabd',grout:'#aaa99b'},wall:{style:'leaf',base:'#c9a14e',alt:'#c39b48',mark:'rgba(255,245,210,.35)'},upper:0xd9b979,wain:0x6a5a3a,rail:0xf1ece2,crown:0xf1ece2,frame:0xf1ece2,curt:[0x8cc0ba,0x7ab0aa],pot:0xb07a4a,plant:0x5f8f5f,rug:[0xd8e0cc,0x5f9a94],post:0xb8a07a,kTint:0xfbf6e8,band:0xc9a14e,art:['#8cc0ba','#f0c7b8','#6f8f6a','#e9a9a3','#fff7ee'],lamp:0xfff0c8},
+ {name:'mint',look:'plum velvet',top:0xaed2c0,cush:0x7d5a78,trim:0xd9c79c,skirt:0xf6f2ea,leaf:'#5f8f7a',fl:['#fff7ee','#f0c7b8','#f2d48f','#ffffff','#f4b9b2'],nap:[0xf2d48f,0xf6f2ea],vase:0xeef2ee,chair:[0x4e3a40,0x5a444a],floor:{style:'marble',a:'#e3dbcf',b:'#cfc4b4',grout:'#c0b4a2'},wall:{style:'damask',base:'#7d5a78',alt:'#775473',mark:'rgba(235,210,225,.22)'},upper:0x94728f,wain:0x4e3a40,rail:0xd9c79c,crown:0xd9c79c,frame:0xd9c79c,curt:[0xe8dcc6,0xdacbb0],pot:0xd9c79c,plant:0x6f9e88,rug:[0xe3dbcf,0x7d5a78],post:0xd9c79c,kTint:0xf8f2f6,band:0x7d5a78,art:['#aed2c0','#f2d48f','#f4b9b2','#c9b8dc','#fff7ee'],lamp:0xffe4c4},
+ {name:'powder blue',look:'coral and powder blue',top:0xaac6dc,cush:0xc9705e,trim:0xfbf6ee,skirt:0xf7f2ea,leaf:'#6f9478',fl:['#fff7ee','#f2d48f','#ffffff','#f0c7b8','#c9b8dc'],nap:[0xfbf6ee,0xf2d48f],vase:0xeef4f8,chair:[0x8a5a35,0x9a6a42],floor:{style:'plank',a:'#dcc9ad',b:'#d1bda0',grout:'#b29d7e'},wall:{style:'stripe',base:'#cf7f6b',alt:'#c97965',mark:'rgba(255,230,210,.14)'},upper:0xe0a796,wain:0x9a6a42,rail:0xd9a75e,crown:0xd9a75e,frame:0xd4a056,curt:[0xaac6dc,0x96b6cf],pot:0x8a5a35,plant:0x6f9a7c,rug:[0xecdcc8,0x9a5a4a],post:0xd9a75e,kTint:0xfdf1ec,band:0xcf7f6b,art:['#aac6dc','#f2d48f','#6f9478','#9cb8d6','#fff7ee'],lamp:0xffe4b0},
+ {name:'pale rose',look:'midnight teal',top:0xebc4c9,cush:0x3e6f73,trim:0xd9c79c,skirt:0xf7f2ee,leaf:'#5f8a80',fl:['#fffaf0','#e8d6a8','#ffffff','#f2c9b6','#c9d9e8'],nap:[0xe8d6a8,0xf7f2ee],vase:0xeef4f2,chair:[0x4f4038,0x5a4a40],floor:{style:'plank',a:'#b9997a',b:'#ae8e70',grout:'#8c7158'},wall:{style:'stripe',base:'#3f6f72',alt:'#3b6a6d',mark:'rgba(217,199,156,.35)'},upper:0x5a8a8c,wain:0x4f4038,rail:0xd9c79c,crown:0xd9c79c,frame:0xd9c79c,curt:[0xebc4c9,0xdeb0b7],pot:0xd9c79c,plant:0x6f9890,rug:[0xebc4c9,0x3e6f73],post:0xd9c79c,kTint:0xf0f6f5,band:0x3f6f72,art:['#ebc4c9','#e8d6a8','#8fb8a2','#c9d9e8','#fffaf0'],lamp:0xfff0c8},
+ {name:'champagne',look:'burgundy and gold',top:0xf0e4c8,cush:0x8a4a52,trim:0xd9c79c,skirt:0xf7f1e4,leaf:'#6f8a5f',fl:['#ffffff','#e9a9a3','#f2d48f','#f0c7b8','#d9c3e0'],nap:[0x8a4a52,0xf7f1e4],vase:0xf4ece0,chair:[0x4a3028,0x563830],floor:{style:'check',a:'#d9cdb5',b:'#8f7a63',grout:'#7d6a55'},wall:{style:'damask',base:'#8a4a52',alt:'#84454d',mark:'rgba(240,210,170,.22)'},upper:0xa1656c,wain:0x4a3028,rail:0xd9c79c,crown:0xd9c79c,frame:0xd9c79c,curt:[0xf0e4c8,0xe2d3b0],pot:0xd9c79c,plant:0x7d9466,rug:[0xebe0c8,0x8a4a52],post:0xd9c79c,kTint:0xfaf1ef,band:0x8a4a52,art:['#f0e4c8','#e9a9a3','#8fb8a2','#c9d9e8','#fffaf0'],lamp:0xffe4b0},
+ {name:'apricot',look:'emerald',top:0xf2c8a8,cush:0x3f6f5a,trim:0xd9c79c,skirt:0xf7f2ea,leaf:'#4f7a5f',fl:['#fff7ee','#e8d6a8','#ffffff','#e9b9b3','#c9d9e8'],nap:[0xe8d6a8,0xf7f2ea],vase:0xf2f0e8,chair:[0x4e4436,0x5a4f40],floor:{style:'marble',a:'#dcd9d1',b:'#c6c2b8',grout:'#b4b0a5'},wall:{style:'leaf',base:'#3f6f5a',alt:'#3b6a55',mark:'rgba(220,235,200,.22)'},upper:0x5a8a74,wain:0x4e4436,rail:0xc9a25a,crown:0xc9a25a,frame:0xc9a25a,curt:[0xf2c8a8,0xe6b896],pot:0xc9a25a,plant:0x5f8a6a,rug:[0xdcd9d1,0x3f6f5a],post:0xc9a25a,kTint:0xf0f6f2,band:0x3f6f5a,art:['#f2c8a8','#e8d6a8','#e9b9b3','#c9d9e8','#fff7ee'],lamp:0xfff0c8},
+ {name:'pearl',look:'royal blue and pearl',top:0xf0eade,cush:0x3f5b8f,trim:0xd9c79c,skirt:0xf8f5ef,leaf:'#6f8f70',fl:['#e9b9b3','#e8d6a8','#c9d9e8','#d9c3e0','#f2c9b6'],nap:[0xd9c79c,0x3f5b8f],vase:0xf2efe8,chair:[0xe8dfcf,0xf0e8da],floor:{style:'plank',a:'#8f7258',b:'#846850',grout:'#6a523f'},wall:{style:'stripe',base:'#3f5b8f',alt:'#3b5688',mark:'rgba(225,200,140,.45)'},upper:0x5a74a5,wain:0xe8dfcf,rail:0xd9c79c,crown:0xd9c79c,frame:0xd9c79c,curt:[0xe6d6b8,0xd8c6a3],pot:0xd9c79c,plant:0x6f9474,rug:[0xeee5d3,0x3f5b8f],post:0xd9c79c,kTint:0xf2f4f9,band:0x3f5b8f,art:['#f0eade','#d9c79c','#e9b9b3','#c9d9e8','#fbf8f2'],lamp:0xfff4d6}
 ];
 const STAGES=STAGE_DEF.map(([from,name,nc,nr],i)=>({from,name,max:nc*nr,
  cols:[...Array(nc)].map((_,c)=>+((c-(nc-1)/2)*2.9).toFixed(2)),
@@ -509,6 +490,23 @@ function wallTex(wp){
   else if(wp.style==='dots')[[32,32],[96,96],[96,32],[32,96]].forEach(([x,y],i)=>{g.beginPath();g.arc(x+(i>1?0:0),y,i<2?5:3,0,7);g.fill()});
   else if(wp.style==='leaf')[[32,40,.6],[96,104,-.6]].forEach(([x,y,a])=>{g.lineWidth=2;g.beginPath();g.moveTo(x,y+14);g.quadraticCurveTo(x+2,y,x,y-14);g.stroke();for(let k=-1;k<=1;k++){g.beginPath();g.ellipse(x+(k?6*k:0),y-k*0-6+Math.abs(k)*8,6,3,a*k||1.57,0,7);g.fill()}});
   else if(wp.style==='damask')[[32,32],[96,96]].forEach(([x,y])=>{for(let k=0;k<4;k++){const an=k*Math.PI/2;g.beginPath();g.ellipse(x+Math.cos(an)*7,y+Math.sin(an)*7,6,3,an,0,7);g.fill()}g.beginPath();g.arc(x,y,3,0,7);g.fill();[[96,32],[32,96]].forEach(([u,v])=>{g.beginPath();g.arc(u,v,2,0,7);g.fill()})});
+ });
+}
+function artTex(cs,k){
+ return ctex(128,100,g=>{
+  g.fillStyle=cs[4];g.fillRect(0,0,128,100);
+  if(k===0){g.fillStyle=cs[3];g.fillRect(0,0,128,62);g.fillStyle=cs[0];g.beginPath();g.arc(96,26,12,0,7);g.fill();
+   g.fillStyle=cs[2];g.beginPath();g.moveTo(0,70);g.quadraticCurveTo(40,40,80,66);g.quadraticCurveTo(105,80,128,58);g.lineTo(128,100);g.lineTo(0,100);g.fill();
+   g.fillStyle=cs[1];g.beginPath();g.moveTo(0,86);g.quadraticCurveTo(60,62,128,84);g.lineTo(128,100);g.lineTo(0,100);g.fill()}
+  else if(k===1){g.fillStyle=cs[3];g.fillRect(0,66,128,34);
+   [[46,52,14,cs[2]],[64,44,15,cs[0]],[83,52,14,cs[1]],[55,58,12,cs[1]],[73,58,12,cs[0]]].forEach(([x,y,r,c])=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()});
+   g.fillStyle='#fff8ec';g.beginPath();g.ellipse(64,64,40,13,0,0,Math.PI);g.fill()}
+  else if(k===2){g.fillStyle=cs[1];g.fillRect(0,72,128,28);g.fillStyle=cs[0];g.fillRect(42,44,40,34);
+   g.strokeStyle=cs[0];g.lineWidth=5;g.beginPath();g.arc(86,60,9,-1.4,1.4);g.stroke();
+   g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=3;[52,62,72].forEach(x=>{g.beginPath();g.moveTo(x,38);g.bezierCurveTo(x-6,30,x+6,22,x,12);g.stroke()})}
+  else{g.fillStyle=cs[3];g.fillRect(56,60,16,30);
+   [[48,40,cs[0]],[64,30,cs[2]],[80,40,cs[1]],[56,50,cs[1]],[72,50,cs[0]]].forEach(([x,y,c])=>{g.fillStyle='#6f9a6a';g.fillRect(x-1,y,2,24);g.fillStyle=c;for(let i=0;i<5;i++){const a=i/5*6.28;g.beginPath();g.arc(x+Math.cos(a)*5,y+Math.sin(a)*5,4,0,7);g.fill()}g.fillStyle='#fff3c4';g.beginPath();g.arc(x,y,3,0,7);g.fill()})}
+  g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=4;g.strokeRect(2,2,124,96);
  });
 }
 function retex(t,rx,ry){const c=t.clone();c.needsUpdate=true;c.repeat.set(rx,ry);return c}
@@ -706,18 +704,41 @@ function build3D(){
    const rug2=add(RG,new THREE.PlaneGeometry(1.6,4.6),M(TH.rug[0]),ENTX,.006,FRONTZ+2.6,false);rug2.rotation.x=-Math.PI/2;
    const rug=add(RG,new THREE.PlaneGeometry(1.3,4.6),M(TH.rug[1]),ENTX,.01,FRONTZ+2.6,false);rug.rotation.x=-Math.PI/2;
    [[ENTX-.95,FRONTZ+.6],[ENTX+.95,FRONTZ+.6]].forEach(([x,z])=>{add(RG,geo('post',()=>new THREE.CylinderGeometry(.05,.05,.8,8)),M(TH.post),x,.4,z);add(RG,geo('postb',()=>new THREE.CylinderGeometry(.16,.18,.05,12)),M(0xa8925f),x,.025,z);add(RG,geo('postt',()=>new THREE.SphereGeometry(.08,10,8)),M(0xc2ab72),x,.82,z,false)});
-   const wl=fz+4.9,wz=(fz-4.9)/2;
-   wallG(-WX,wz,wl,WH,WH/2,Math.PI/2,WT,1.1);wallG(WX,wz,wl,WH,WH/2,-Math.PI/2,WT,1.1);
-   [-WX+.03,WX-.03].forEach(x=>{box(RG,.06,1.05,wl,TH.wain,x,.525,wz,false);box(RG,.1,.07,wl,TH.rail,x,1.07,wz,false)});
-   if(WX>5.5){const bl=WX-5.5,bx=(WX+5.5)/2;[-bx,bx].forEach(x=>{wallG(x,-4.9,bl,WH,WH/2,0,WT,1.1);box(RG,bl,1.05,.06,TH.wain,x,.525,-4.87,false);box(RG,bl,.07,.1,TH.rail,x,1.07,-4.85,false)})}
-   const wzs=[];for(let z=-1.6;z<=FRONTZ+.5;z+=3.4)wzs.push(z);
-   [[WX,-1],[-WX,1]].forEach(([wx,sd])=>wzs.forEach(z=>{
+   const wl=fz+4.9,wz=(fz-4.9)/2,UP=3.45,lampM=new THREE.MeshBasicMaterial({color:TH.lamp}),arts=[0,1,2,3].map(k=>new THREE.MeshToonMaterial({map:artTex(TH.art,k)}));
+   /* a wall run: wallpaper, lighter upper band, picture rail, crown molding, panelled wainscot with skirting.
+      x,z = centre on the wall, len = length, ry = rotation, n = [nx,nz] direction into the room */
+   const wallRun=(x,z,len,ry,n)=>{
+    const o=(d)=>[x+n[0]*d,z+n[1]*d],lx=n[0]?.0:1,lz=n[0]?1:0;
+    wallG(x,z,len,WH,WH/2,ry,WT,1.1);
+    {const[px,pz]=o(.015);const u=add(RG,new THREE.PlaneGeometry(len,WH-UP),M(TH.upper),px,(UP+WH)/2,pz,false);u.rotation.y=ry}
+    const bx=(w,h,d,c,dd,y)=>{const[px,pz]=o(dd);box(RG,n[0]?d:w,h,n[0]?w:d,c,px,y,pz,false)};
+    bx(len,.08,.08,TH.rail,.04,UP);bx(len,.24,.16,TH.crown,.08,WH-.12);
+    bx(len,1.05,.06,TH.wain,.03,.525);bx(len,.07,.1,TH.rail,.05,1.07);bx(len,.12,.09,TH.rail,.045,.06);
+    for(let t=-len/2+.5;t<len/2-.2;t+=1.0){const[px,pz]=o(.065);box(RG,n[0]?.03:.05,.86,n[0]?.05:.03,TH.rail,px+lx*t,.56,pz+lz*t,false)}
+   };
+   /* a framed painting with two small lamps above it */
+   const picture=(wx,z,sd,k,lamps)=>{
+    const ry=sd*Math.PI/2;
+    box(RG,.06,.86,1.08,TH.frame,wx+sd*.04,2.15,z,false);
+    const pc=add(RG,geo('artpl',()=>new THREE.PlaneGeometry(.92,.7)),arts[k%4],wx+sd*.075,2.15,z,false);pc.rotation.y=ry;
+    if(lamps)[-.42,.42].forEach(dz=>{box(RG,.05,.16,.08,TH.crown,wx+sd*.03,2.95,z+dz,false);const sh=add(RG,geo('sconce',()=>new THREE.CylinderGeometry(.06,.11,.16,10)),lampM,wx+sd*.16,3.04,z+dz,false);add(RG,geo('bulb',()=>new THREE.SphereGeometry(.045,8,6)),lampM,wx+sd*.16,2.94,z+dz,false)});
+   };
+   wallRun(-WX,wz,wl,Math.PI/2,[1,0]);wallRun(WX,wz,wl,-Math.PI/2,[-1,0]);
+   if(WX>5.5){const bl=WX-5.5,bx=(WX+5.5)/2;[-bx,bx].forEach(x=>{wallRun(x,-4.9,bl,0,[0,1]);if(bl>1.3){const pc=add(RG,geo('artpl',()=>new THREE.PlaneGeometry(.92,.7)),arts[1],x,2.15,-4.83,false);box(RG,1.08,.86,.06,TH.frame,x,2.15,-4.86,false)}})}
+   const wzs=[];for(let z=-1.6;z<=FRONTZ+.5;z+=4.4)wzs.push(z);
+   [[WX,-1],[-WX,1]].forEach(([wx,sd],side)=>{wzs.forEach((z,wi)=>{
     const ry=sd*Math.PI/2;
     const gl=add(RG,new THREE.PlaneGeometry(1.7,1.3),new THREE.MeshBasicMaterial({color:0x8fd3f5}),wx+sd*.04,2.05,z,false);gl.rotation.y=ry;winM.push(gl.material);
     const fx=wx+sd*.06;
-    box(RG,.1,.1,1.9,TH.frame,fx,2.75,z,false);box(RG,.1,.1,1.9,TH.frame,fx,1.35,z,false);box(RG,.1,1.5,.1,TH.frame,fx,2.05,z-.9,false);box(RG,.1,1.5,.1,TH.frame,fx,2.05,z+.9,false);box(RG,.08,1.4,.06,TH.frame,fx,2.05,z,false);
+    box(RG,.1,.1,1.9,TH.frame,fx,2.75,z,false);box(RG,.1,.1,1.9,TH.frame,fx,1.35,z,false);box(RG,.1,1.5,.1,TH.frame,fx,2.05,z-.9,false);box(RG,.1,1.5,.1,TH.frame,fx,2.05,z+.9,false);box(RG,.08,1.4,.06,TH.frame,fx,2.05,z,false);box(RG,.08,.06,1.9,TH.frame,fx,2.05,z,false);
+    box(RG,.2,.06,2.1,TH.frame,wx+sd*.1,1.3,z,false);
     box(RG,.08,1.7,.34,TH.curt[0],wx+sd*.12,2.0,z-1.12,false);box(RG,.08,1.7,.34,TH.curt[1],wx+sd*.12,2.0,z+1.12,false);
-   }));
+    box(RG,.06,.06,2.8,TH.crown,wx+sd*.16,2.9,z,false);
+    if(wi<wzs.length-1)picture(wx,z+2.2,sd,wi+side,true);
+   });
+   picture(wx,-3.75,sd,2+side,true);
+   const zl=wzs[wzs.length-1]+2.8;if(zl<FRONTZ+2.2)picture(wx,zl,sd,3+side,false);
+   });
    [[-(WX-.65),-3.9],[WX-.65,-3.9],[WX-.65,FRONTZ+1.7]].forEach(([x,z])=>{add(RG,geo('pot',()=>new THREE.CylinderGeometry(.3,.22,.5,12)),M(TH.pot),x,.25,z);[[0,.85,0,.38],[.18,.65,.12,.28],[-.17,.7,-.1,.3]].forEach(([dx,dy,dz,r])=>add(RG,geo('leafb'+r,()=>new THREE.SphereGeometry(r,12,10)),M(TH.plant),x+dx,dy,z+dz))});
    const LQ=si>=4,SEG=LQ?32:64;
    const TM={skirt:M(TH.skirt),top:M(TH.top),cush:TH.cush,trim:M(TH.trim),nap:TH.nap,disc:new THREE.MeshToonMaterial({map:ringTex(TH)})};
