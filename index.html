@@ -371,8 +371,10 @@ function tablesFor(n){
  const step=Math.max(1,Math.floor((next-st.from)/(st.max-prev)));
  return Math.min(st.max,prev+1+Math.floor((n-st.from)/step));
 }
+/* cooking time multiplier for a level: 4.8 at level 1, slowly down to 0.75 at level 1000 */
+const cookLv=n=>.75+4.05*Math.pow(1-(n-1)/(LEVELS-1),1.6);
 function levelCfg(n){
- const k=Math.min(n,10),tables=tablesFor(n),more=Math.min(10,Math.max(0,tables-6)),si=stageFor(n);
+ const k=Math.min(n,10),tables=tablesFor(n),more=Math.min(10,Math.max(0,tables-6)),si=stageFor(n),lv=cookLv(n),gs=1+(lv-.75)*.08;
  return{n,
   stage:si,
   dishes:menuFor(n),
@@ -385,11 +387,12 @@ function levelCfg(n){
   stoves:save.staff.stoves,
   wspeed:Math.min(6.4+Math.max(0,si-3)*.2,4.2+(n-1)*.15+more*.05),
   noteT:Math.max(.3,.6-(n-1)*.03),
-  cookMul:(1.6-.85*Math.pow((n-1)/(LEVELS-1),.75))*[1,.86,.74,.65,.58][save.staff.chefs-1],
+  lvMul:lv,
+  cookMul:lv*[1,.86,.74,.65,.58][save.staff.chefs-1],
   z2:Math.max(.45,.55-(n-1)*.01),
   z3:Math.min(.95,.9+(n-1)*.005),
   pat:Math.max(.85,1.7-(n-1)*.09),
-  gap:[Math.max(4.5,10.5-(n-1)*.6)-more*.05,Math.max(6.5,13-(n-1)*.6)-more*.06]
+  gap:[(Math.max(4.5,10.5-(n-1)*.6)-more*.05)*gs,(Math.max(6.5,13-(n-1)*.6)-more*.06)*gs]
  };
 }
 let Z1=.35,Z2=.55,Z3=.9;
@@ -940,7 +943,7 @@ function updParties(dt){
    case'walk':if(!moving){p.state='menu';p.timer=rand(1.6,2.6);p.p=Math.min(1,p.p+.3);SFX.seat()}break;
    case'menu':p.timer-=dt;if(p.timer<=0){p.state='ready';SFX.order()}break;
    case'ready':p.p-=dt/(30*r);break;
-   case'wait':p.p-=dt/((p.dishes.length>1?100:78)*r);break;
+   case'wait':p.p-=dt/((p.dishes.length>1?100:78)*r+6*G.cfg.lvMul);break;
    case'eat':p.timer-=dt;if(p.timer<=0)pay(p);break;
    case'leave':if(!moving)removeParty(p);break;
   }
