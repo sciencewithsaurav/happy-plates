@@ -60,14 +60,21 @@ Families of 3 or 4 start visiting in level 3. They need a big table for four, or
 
 As you go up the levels, the room gets bigger and new tables appear, so more guests can sit down at once. Levels also get longer, with more groups to serve: about 10 groups at level 10, 32 at level 100, and up to 41 by level 1000.
 
-| Levels | Room | Tables |
-| --- | --- | --- |
-| 1–9 | Cozy café | 2 at first, up to 6 |
-| 10–19 | Bigger dining room | 7 to 9 |
-| 20–39 | Wide hall | 10 to 12 |
-| 40–1000 | Grand hall | 13 to 16 |
+| Levels | Room | Tables | Table colours |
+| --- | --- | --- | --- |
+| 1–9 | Cozy café | 2 at first, up to 6 | sage green |
+| 10–19 | Bigger dining room | 7 to 9 | sky blue |
+| 20–39 | Wide hall | 10 to 12 | coral |
+| 40–74 | Grand hall | 13 to 16 | lavender |
+| 75–124 | Garden hall | 17 to 20 | sunshine yellow |
+| 125–199 | Royal hall | 21 to 25 | mint |
+| 200–299 | Palace hall | 26 to 30 | rose pink |
+| 300–449 | Crystal hall | 31 to 36 | royal blue |
+| 450–649 | Golden hall | 37 to 42 | ruby red |
+| 650–849 | Diamond hall | 43 to 49 | emerald green |
+| 850–1000 | Grand palace | 50 to 56 | pearl and gold |
 
-A big room means more walking, so hiring more waiters in the shop helps a lot.
+From the Garden hall on, the restaurant is wider than the screen: swipe left or right on it to look around. A guest waiting at a table you can't see shows their bubble at the edge of the screen, and you can tap it there. A big room means more walking, so hiring more waiters in the shop helps a lot.
 
 ## Shop
 

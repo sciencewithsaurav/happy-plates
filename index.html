@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Happy Plates restaurant</title>
-<meta name="claude:search" content="A 3D cartoon restaurant cooking game played by tapping. Guests and whole families walk in and sit at free tables by themselves; tap a table showing “!” so the waiter takes the order, tap the right ingredients in the kitchen, take the pan off while the ring is green and tap the plate to serve. Happy guests pay coins and unhappy ones cost stars, and 31 dishes across 1000 levels that start very easy, while the restaurant grows from a cozy café to a grand hall with 16 tables. Spend the money you earn in the shop to hire more waiters and chefs and buy extra stoves. A time-management diner game like Diner Dash in low-poly toon 3D.">
+<meta name="claude:search" content="A 3D cartoon restaurant cooking game played by tapping. Guests and whole families walk in and sit at free tables by themselves; tap a table showing “!” so the waiter takes the order, tap the right ingredients in the kitchen, take the pan off while the ring is green and tap the plate to serve. Happy guests pay coins and unhappy ones cost stars, and 31 dishes across 1000 levels that start very easy, while the restaurant grows in phases, with new table colours, from a cozy café to a grand palace with 56 tables. Spend the money you earn in the shop to hire more waiters and chefs and buy extra stoves. A time-management diner game like Diner Dash in low-poly toon 3D.">
 <style>
 @font-face{font-family:Fredoka;src:url(fonts/Fredoka.ttf) format('truetype');font-weight:300 700;font-display:swap}
 @font-face{font-family:'Lilita One';src:url(fonts/LilitaOne-Regular.ttf) format('truetype');font-display:swap}
@@ -31,6 +31,9 @@ button{font:inherit;color:inherit}
 .bub{position:absolute;left:0;bottom:8px;transform:translateX(-50%);min-width:44px;padding:4px 7px 7px;background:#fff;border:2.5px solid var(--ink);border-radius:13px;display:none;flex-direction:column;align-items:center;gap:3px;box-shadow:0 3px 0 rgba(58,31,23,.25);pointer-events:auto;cursor:pointer;white-space:nowrap}
 .bub::after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;margin-left:-5px;background:inherit;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg)}
 .bub.on{display:flex}
+.edgeL .bub,.edgeR .bub{outline:3px solid #ffd23f;outline-offset:1px}
+.edgeL .bub::before,.edgeR .bub::before{position:absolute;top:50%;margin-top:-11px;font:700 18px/22px Fredoka,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.edgeL .bub::before{content:'◀';left:-17px}.edgeR .bub::before{content:'▶';right:-17px}
 .bub .bi{font-size:22px;line-height:1;min-height:22px;display:flex;gap:3px}
 .bub .bi .ok{opacity:.3}
 .bub .pr{display:block;width:38px;height:5px;border-radius:3px;background:#eadcc8;overflow:hidden}
@@ -359,13 +362,19 @@ function menuFor(n){
 }
 const LEVELS=MAXLV;
 /* the restaurant grows: [level, tables open] */
-const TBL=[[1,2],[2,3],[3,4],[4,5],[5,6],[10,7],[12,8],[14,9],[20,10],[23,11],[26,12],[40,13],[45,14],[50,15],[55,16]];
-const tablesFor=n=>{let t=2;for(const[l,c]of TBL)if(n>=l)t=c;return t};
-const stageFor=n=>n<10?0:n<20?1:n<40?2:3;
+/* the restaurant grows in phases (see STAGES); inside a phase, new tables open one at a time */
+const stageFor=n=>{let s=0;STAGES.forEach((st,i)=>{if(n>=st.from)s=i});return s};
+function tablesFor(n){
+ if(n<5)return n+1;
+ const s=stageFor(n);if(s===0)return 6;
+ const st=STAGES[s],prev=STAGES[s-1].max,next=s+1<STAGES.length?STAGES[s+1].from:LEVELS+1;
+ const step=Math.max(1,Math.floor((next-st.from)/(st.max-prev)));
+ return Math.min(st.max,prev+1+Math.floor((n-st.from)/step));
+}
 function levelCfg(n){
- const k=Math.min(n,10),tables=tablesFor(n),more=Math.max(0,tables-6);
+ const k=Math.min(n,10),tables=tablesFor(n),more=Math.min(10,Math.max(0,tables-6)),si=stageFor(n);
  return{n,
-  stage:stageFor(n),
+  stage:si,
   dishes:menuFor(n),
   parties:n<=10?[0,3,4,5,6,6,7,7,8,8,10][n]:n<=100?10+Math.floor((n-10)/4):32+Math.floor((n-100)/100),
   tables,
@@ -374,7 +383,7 @@ function levelCfg(n){
   waiters:save.staff.waiters,
   cooks:save.staff.chefs,
   stoves:save.staff.stoves,
-  wspeed:Math.min(6.4,4.2+(n-1)*.15+more*.05),
+  wspeed:Math.min(6.4+Math.max(0,si-3)*.2,4.2+(n-1)*.15+more*.05),
   noteT:Math.max(.3,.6-(n-1)*.03),
   cookMul:Math.max(.74,1-(n-1)*.025)*[1,.86,.74,.65,.58][save.staff.chefs-1],
   z2:Math.max(.45,.55-(n-1)*.01),
@@ -386,12 +395,27 @@ function levelCfg(n){
 let Z1=.35,Z2=.55,Z3=.9;
 
 /* ---------- places in the 3D room ---------- */
-const STAGES=[
- {name:'Cozy café',max:6,cols:[-2.9,0,2.9],rows:[-1.7,1.5],wx:5.5,big:c=>c===1,order:[3,5,0,4,2,1],cam:[1,-1.25]},
- {name:'Bigger dining room',max:9,cols:[-2.9,0,2.9],rows:[-1.9,1.0,3.9],wx:5.5,big:c=>c===1,cam:[1.12,-.2]},
- {name:'Wide hall',max:12,cols:[-4.35,-1.45,1.45,4.35],rows:[-1.9,1.0,3.9],wx:7,big:c=>c===1||c===2,cam:[1.25,-.25]},
- {name:'Grand hall',max:16,cols:[-4.35,-1.45,1.45,4.35],rows:[-1.9,1.0,3.9,6.8],wx:7,big:c=>c===1||c===2,cam:[1.36,.85]}
+/* [first level, name, columns, rows] */
+const STAGE_DEF=[[1,'Cozy café',3,2],[10,'Bigger dining room',3,3],[20,'Wide hall',4,3],[40,'Grand hall',4,4],[75,'Garden hall',5,4],[125,'Royal hall',5,5],[200,'Palace hall',6,5],[300,'Crystal hall',6,6],[450,'Golden hall',7,6],[650,'Diamond hall',7,7],[850,'Grand palace',8,7]];
+/* table colours for each phase: topper, chair cushions, trim, flower ring leaves and flowers, napkins */
+const THEMES=[
+ {name:'sage',top:0x9ec7b8,cush:0x86b3a3,trim:0xf7f3ea,leaf:'#6fa58a',fl:['#f28b9b','#ffd166','#8fb8f2','#c39bd3','#ff9f80'],nap:[0xffd166,0xff8fa3]},
+ {name:'sky blue',top:0x9cc3e6,cush:0x7fa9d6,trim:0xf7f3ea,leaf:'#5f9a7a',fl:['#ffd166','#ffffff','#f28b9b','#ff9f80','#c39bd3'],nap:[0xffffff,0xffd166]},
+ {name:'coral',top:0xf2a38f,cush:0xe08a75,trim:0xfff3e0,leaf:'#6f9a6a',fl:['#ffffff','#ffd166','#8fd6c8','#fff0a8','#9cc3e6'],nap:[0x8fd6c8,0xfff0a8]},
+ {name:'lavender',top:0xbfa9e0,cush:0xa88fd1,trim:0xf7f3ea,leaf:'#6fa58a',fl:['#ffd166','#ffffff','#f28b9b','#8fd6c8','#ff9f80'],nap:[0xffd166,0xffffff]},
+ {name:'sunshine',top:0xf3d27a,cush:0xe0b85a,trim:0xfffaf0,leaf:'#5f9a5a',fl:['#e0442e','#ffffff','#7f9ce0','#f28b9b','#8a5cd0'],nap:[0xe0442e,0x7f9ce0]},
+ {name:'mint',top:0x8fd6c8,cush:0x5fbfae,trim:0xf7f3ea,leaf:'#4f8a6a',fl:['#ff8fa3','#ffd166','#ffffff','#c39bd3','#ff9f80'],nap:[0xff8fa3,0xffd166]},
+ {name:'rose',top:0xf2a7c3,cush:0xe088ab,trim:0xfff3f6,leaf:'#5f9a7a',fl:['#ffffff','#ffd166','#9cc3e6','#8fd6c8','#fff0a8'],nap:[0xffffff,0x9cc3e6]},
+ {name:'royal blue',top:0x7f9ce0,cush:0x6283d1,trim:0xe8c766,leaf:'#4f8a6a',fl:['#ffd166','#ffffff','#f28b9b','#ffb070','#fff0a8'],nap:[0xffd166,0xffffff]},
+ {name:'ruby',top:0xd9606a,cush:0xc04a55,trim:0xe8c766,leaf:'#4f7a5a',fl:['#ffffff','#ffd166','#fff0a8','#ffc0cb','#f7f3ea'],nap:[0xffffff,0xe8c766]},
+ {name:'emerald',top:0x4fae84,cush:0x3d9670,trim:0xe8c766,leaf:'#2f6a4a',fl:['#ffd166','#ffffff','#ff8fa3','#fff0a8','#ffb070'],nap:[0xffd166,0xffffff]},
+ {name:'pearl and gold',top:0xf7f2e6,cush:0xc9a24f,trim:0xe8c766,leaf:'#5f8a4a',fl:['#e0442e','#e8c766','#8a5cd0','#2f6fd0','#ff8fa3'],nap:[0xe8c766,0xe0442e]}
 ];
+const STAGES=STAGE_DEF.map(([from,name,nc,nr],i)=>({from,name,max:nc*nr,
+ cols:[...Array(nc)].map((_,c)=>+((c-(nc-1)/2)*2.9).toFixed(2)),
+ rows:i===0?[-1.7,1.5]:[...Array(nr)].map((_,r)=>+(-1.9+r*2.9).toFixed(2)),
+ wx:i<2?5.5:(nc-1)/2*2.9+2.65,big:c=>nc===3?c===1:c>0&&c<nc-1,
+ order:i===0?[3,5,0,4,2,1]:null,cam:[[1,-1.25],[1.12,-.2],[1.25,-.25],[1.36,.85]][i]||null,theme:THEMES[i]}));
 const BACKZ=-3.5;
 let TDEF=[],UNLOCK=[],WX=5.5,FRONTZ=3.9,ENTX=-4.0,OUTZ=8.6,DOORZ=5.6,QAPP=5.3,QSPOT=[];
 function layoutStage(si){
@@ -514,7 +538,7 @@ const CHEF_LOOKS=[
  {name:'Chef Rosa',e:'👩‍🍳',skin:0xf2c4a0,scarf:0x8e5bb5,apron:0x5b3f8f,hat:'short',nomust:true,st:'bun',hair:0x7a3b1e},
  {name:'Chef Omar',e:'👨‍🍳',skin:0x9a6644,scarf:0x2e9e94,apron:0x8a4b2a,hat:'tall',hair:0x1d1d24}
 ];
-let ROOMS=[],curStage=-1,buildRoom=()=>{};
+let ROOMS=[],curStage=-1,buildRoom=()=>{},ringTex=null,CAMK=1,CAMZ=-1.25,panX=0,PANMAX=0,PANW=6;
 let T=[],STV=[],PASS=[],PREP=[],CHEFS=[],WAITERS=[],hitMeshes=[],winM=[],flameM=null,drawMenuBoard=()=>{};
 const gingM={},clothM={};
 function build3D(){
@@ -608,6 +632,7 @@ function build3D(){
  // tables: the same smooth two-layer cloth on every table
  const MAT=0x9ec7b8,CUSH=0x86b3a3,skirtM=M(0xf1eadf),topM=M(MAT),goldM=M(0xf7f3ea);
  const topT=ctex(256,256,g=>{g.fillStyle='#9ec7b8';g.fillRect(0,0,256,256);const cs=['#f28b9b','#ffd166','#8fb8f2','#c39bd3','#ff9f80'];for(let i=0;i<18;i++){const a=i/18*Math.PI*2,x=128+Math.cos(a)*106,y=128+Math.sin(a)*106;g.fillStyle='#6fa58a';g.beginPath();g.ellipse(x+Math.cos(a+1.6)*9,y+Math.sin(a+1.6)*9,6,3,a+1.6,0,7);g.fill();g.fillStyle=cs[i%cs.length];for(let k=0;k<5;k++){const b=k/5*Math.PI*2+a;g.beginPath();g.arc(x+Math.cos(b)*5,y+Math.sin(b)*5,4.3,0,7);g.fill()}g.fillStyle='#fff3c4';g.beginPath();g.arc(x,y,3,0,7);g.fill()}});
+ ringTex=th=>{const t=ctex(256,256,g=>{g.fillStyle='#'+th.top.toString(16).padStart(6,'0');g.fillRect(0,0,256,256);const cs=th.fl;for(let i=0;i<18;i++){const a=i/18*Math.PI*2,x=128+Math.cos(a)*106,y=128+Math.sin(a)*106;g.fillStyle=th.leaf;g.beginPath();g.ellipse(x+Math.cos(a+1.6)*9,y+Math.sin(a+1.6)*9,6,3,a+1.6,0,7);g.fill();g.fillStyle=cs[i%cs.length];for(let k=0;k<5;k++){const b=k/5*Math.PI*2+a;g.beginPath();g.arc(x+Math.cos(b)*5,y+Math.sin(b)*5,4.3,0,7);g.fill()}g.fillStyle='#fff3c4';g.beginPath();g.arc(x,y,3,0,7);g.fill()}});t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t};
  topT.wrapS=topT.wrapT=THREE.ClampToEdgeWrapping;
  const topDiscM=new THREE.MeshToonMaterial({map:topT});
  const folds=(q,n,amp,from)=>{const p=q.attributes.position,v=new THREE.Vector3();let top=-9,bot=9;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y>top)top=y;if(y<bot)bot=y}for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const h=(top-v.y)/(top-bot);if(h<=from)continue;const k=1+Math.sin(Math.atan2(v.x,v.z)*n)*amp*(h-from)/(1-from);p.setX(i,v.x*k);p.setZ(i,v.z*k)}q.computeVertexNormals();return q};
@@ -637,23 +662,25 @@ function build3D(){
     box(RG,.08,1.7,.34,0xcdb79a,wx+sd*.12,2.0,z-1.12,false);box(RG,.08,1.7,.34,0xbfa98b,wx+sd*.12,2.0,z+1.12,false);
    }));
    [[-(WX-.65),-3.9],[WX-.65,-3.9],[WX-.65,FRONTZ+1.7]].forEach(([x,z])=>{add(RG,geo('pot',()=>new THREE.CylinderGeometry(.3,.22,.5,12)),M(0xa8765c),x,.25,z);[[0,.85,0,.38],[.18,.65,.12,.28],[-.17,.7,-.1,.3]].forEach(([dx,dy,dz,r])=>add(RG,geo('leafb'+r,()=>new THREE.SphereGeometry(r,12,10)),M(0x6f9a6a),x+dx,dy,z+dz))});
+   const TH=STAGES[si].theme,LQ=si>=4,SEG=LQ?32:64;
+   const TM={top:M(TH.top),cush:TH.cush,trim:M(TH.trim),nap:TH.nap,disc:new THREE.MeshToonMaterial({map:ringTex(TH)})};
  T=TDEF.map((d,i)=>{
     const g=new THREE.Group();g.position.set(d.x,0,d.z);RG.add(g);
     const r=d.n===2?.6:.92,nf=d.n===2?14:20;
-    add(g,geo('sk'+d.n,()=>folds(new THREE.CylinderGeometry(r,r*1.2,.77,64,8,true),nf,.045,.08)),skirtM,0,.385,0);
-    add(g,geo('skt'+d.n,()=>new THREE.CircleGeometry(r,64).rotateX(-Math.PI/2)),skirtM,0,.772,0,false);
-    add(g,geo('tp'+d.n,()=>folds(new THREE.CylinderGeometry(r*1.03,r*1.12,.24,64,4,true),nf>>1,.05,.15)),topM,0,.66,0);
-    add(g,geo('tpt'+d.n,()=>new THREE.CircleGeometry(r*1.03,64).rotateX(-Math.PI/2)),topDiscM,0,.781,0,false);
-    add(g,geo('trim'+d.n,()=>new THREE.TorusGeometry(r*1.03,.02,6,64).rotateX(Math.PI/2)),goldM,0,.781,0,false);
+    add(g,geo('sk'+d.n+SEG,()=>folds(new THREE.CylinderGeometry(r,r*1.2,.77,SEG,8,true),nf,.045,.08)),skirtM,0,.385,0);
+    add(g,geo('skt'+d.n+SEG,()=>new THREE.CircleGeometry(r,SEG).rotateX(-Math.PI/2)),skirtM,0,.772,0,false);
+    add(g,geo('tp'+d.n+SEG,()=>folds(new THREE.CylinderGeometry(r*1.03,r*1.12,.24,SEG,4,true),nf>>1,.05,.15)),TM.top,0,.66,0);
+    add(g,geo('tpt'+d.n+SEG,()=>new THREE.CircleGeometry(r*1.03,SEG).rotateX(-Math.PI/2)),TM.disc,0,.781,0,false);
+    add(g,geo('trim'+d.n+SEG,()=>new THREE.TorusGeometry(r*1.03,.02,6,SEG).rotateX(Math.PI/2)),TM.trim,0,.781,0,false);
     const seats=(d.n===2?[{x:-.86,z:0},{x:.86,z:0}]:[{x:-.8,z:-.8},{x:.8,z:-.8},{x:-.8,z:.8},{x:.8,z:.8}]).map(q=>({...q,ry:Math.atan2(-q.x,-q.z)}));
     const vase=new THREE.Group();vase.position.set(0,.785,0);g.add(vase);
     add(vase,geo('vase',()=>new THREE.CylinderGeometry(.06,.075,.18,12)),M(0xbfe0ea),0,.09,0,false);
-    [[0,.31,0,0xff6f91],[.085,.27,.04,0xffd166],[-.085,.28,.03,0x9b8cff],[.03,.26,-.085,0xff9f5a],[-.035,.25,.085,0xf7f7f7]].forEach(([x,y,z,c])=>{add(vase,geo('blm',()=>new THREE.SphereGeometry(.055,10,8)),M(c),x,y,z,false);add(vase,geo('blc',()=>new THREE.SphereGeometry(.022,8,6)),M(0xffe08a),x,y+.045,z,false)});
-    [[.1,.2,0,.6],[-.1,.2,0,-.6],[0,.2,.1,0]].forEach(([x,y,z,rz])=>{const l=add(vase,geo('leaf',()=>new THREE.SphereGeometry(.05,8,6)),M(0x5fa860),x,y,z,false);l.scale.set(.5,1.4,.3);l.rotation.z=rz});
-    seats.forEach((q,si)=>{const L=Math.hypot(q.x,q.z),ux=q.x/L,uz=q.z/L,nx=q.x*.5-uz*.22,nz=q.z*.5+ux*.22;const nk=add(g,geo('napkin',()=>new THREE.BoxGeometry(.13,.025,.2)),M(si%2?0xffd166:0xff8fa3),nx,.795,nz,false);nk.rotation.y=q.ry});
+    [[0,.31,0,0xff6f91],[.085,.27,.04,0xffd166],[-.085,.28,.03,0x9b8cff],[.03,.26,-.085,0xff9f5a],[-.035,.25,.085,0xf7f7f7]].forEach(([x,y,z,c])=>{add(vase,geo('blm'+SEG,()=>new THREE.SphereGeometry(.055,LQ?6:10,LQ?5:8)),M(c),x,y,z,false);add(vase,geo('blc'+SEG,()=>new THREE.SphereGeometry(.022,LQ?5:8,LQ?3:6)),M(0xffe08a),x,y+.045,z,false)});
+    [[.1,.2,0,.6],[-.1,.2,0,-.6],[0,.2,.1,0]].forEach(([x,y,z,rz])=>{const l=add(vase,geo('leaf'+SEG,()=>new THREE.SphereGeometry(.05,LQ?6:8,LQ?4:6)),M(0x5fa860),x,y,z,false);l.scale.set(.5,1.4,.3);l.rotation.z=rz});
+    seats.forEach((q,si)=>{const L=Math.hypot(q.x,q.z),ux=q.x/L,uz=q.z/L,nx=q.x*.5-uz*.22,nz=q.z*.5+ux*.22;const nk=add(g,geo('napkin',()=>new THREE.BoxGeometry(.13,.025,.2)),M(TM.nap[si%2]),nx,.795,nz,false);nk.rotation.y=q.ry});
     seats.forEach(q=>{
      const c=new THREE.Group();c.position.set(q.x*1.06,0,q.z*1.06);c.rotation.y=q.ry;g.add(c);
-     box(c,.5,.06,.48,0x4e3a2d,0,.44,0);box(c,.44,.06,.42,CUSH,0,.49,.01);box(c,.48,.5,.07,0x5a4334,0,.75,-.22);box(c,.36,.16,.03,CUSH,0,.86,-.18,false);
+     box(c,.5,.06,.48,0x4e3a2d,0,.44,0);box(c,.44,.06,.42,TM.cush,0,.49,.01);box(c,.48,.5,.07,0x5a4334,0,.75,-.22);box(c,.36,.16,.03,TM.cush,0,.86,-.18,false);
      box(c,.05,.44,.4,0x4e3a2d,-.2,.22,0);box(c,.05,.44,.4,0x4e3a2d,.2,.22,0);
     });
     const plates=seats.map(q=>{const px=q.x*.52,pz=q.z*.52;const pl=add(g,geo('tplate',()=>new THREE.CylinderGeometry(.19,.16,.03,18)),M(0xffffff),px,.8,pz,false);const sp=sprite('🍔',.46);sp.position.set(d.x+px,1.04,d.z+pz);RG.add(sp);pl.visible=sp.visible=false;return{pl,sp}});
@@ -667,9 +694,11 @@ function build3D(){
    RM=ROOMS[si]={g:RG,T,hits:hitMeshes,wins:winM};
   }
   RM.g.visible=true;T=RM.T;hitMeshes=RM.hits;winM=RM.wins;curStage=si;
-  const[k,zc]=STAGES[si].cam;
-  cam.position.set(0,13.2*k,zc+10.65*k);cam.lookAt(0,0,zc);cam.updateMatrixWorld(true);
-  Object.assign(dl.shadow.camera,{left:-9*k,right:9*k,top:10*k+Math.max(0,zc+1.25),bottom:-10*k-Math.max(0,zc+1.25)});dl.shadow.camera.updateProjectionMatrix();
+  const st=STAGES[si],[k,zc]=st.cam||fitCam();CAMK=k;CAMZ=zc;setCam(0);
+  pv.set(1,0,st.rows[st.rows.length-1]).project(cam);PANW=1/Math.max(1e-6,pv.x);PANMAX=si>=4?Math.max(0,WX+.4-PANW):0;
+  if(st.cam)Object.assign(dl.shadow.camera,{left:-9*k,right:9*k,top:10*k+Math.max(0,zc+1.25),bottom:-10*k-Math.max(0,zc+1.25)});
+  else{const ext=Math.max(WX,FRONTZ+5)+4;Object.assign(dl.shadow.camera,{left:-ext,right:ext,top:ext,bottom:-ext,far:80});if(dl.shadow.mapSize.x<2048){dl.shadow.mapSize.set(2048,2048);if(dl.shadow.map){dl.shadow.map.dispose();dl.shadow.map=null}}}
+  dl.shadow.camera.updateProjectionMatrix();
  };
 
  // staff
@@ -741,6 +770,22 @@ const stand=(tb,sd)=>[tb.x+sd*1.45,tb.z];
 /* ---------- game state ---------- */
 let G=null,hud={},hintK=null,hintBin=null,toastT=0;
 let pv;
+function setCam(x){panX=Math.max(-PANMAX,Math.min(PANMAX,x));cam.position.set(panX,13.2*CAMK,CAMZ+10.65*CAMK);cam.lookAt(panX,0,CAMZ);cam.updateMatrixWorld(true);
+ PASS.forEach(p=>{if(p.el){const[x,y]=proj(p.x,1.38,-4.55);p.el.style.left=x+'px';p.el.style.top=y+'px';p.sx=x;p.sy=y}})}
+/* smallest zoom that shows the kitchen and the whole depth of the dining room */
+function fitCam(){
+ const A=new THREE.Vector3(),B=new THREE.Vector3();
+ for(let k=1.2;k<3;k+=.01){
+  let lo=null,hi=null;
+  for(let zc=-4;zc<=FRONTZ;zc+=.1){
+   cam.position.set(0,13.2*k,zc+10.65*k);cam.lookAt(0,0,zc);cam.updateMatrixWorld(true);
+   A.set(0,3.9,-7.9).project(cam);B.set(0,0,FRONTZ+1.3).project(cam);
+   if(A.y<=.97&&B.y>=-.97){if(lo===null)lo=zc;hi=zc}
+  }
+  if(lo!==null)return[+k.toFixed(2),+((lo+hi)/2).toFixed(2)];
+ }
+ return[2,FRONTZ/2];
+}
 function proj(x,y,z){pv.set(x,y,z).project(cam);return[(pv.x+1)*VW/2,(1-pv.y)*VH/2]}
 
 function startLevel(n,quiet,cp){
@@ -1070,15 +1115,27 @@ function tapTable(tb){
  if(tb.party&&!tb.party.left){tapParty(tb.party);return}
  toast('Guests sit down by themselves');
 }
+let drag=null;
 cv.addEventListener('pointerdown',e=>{
  if(!R)return;audio();
+ drag={id:e.pointerId,x:e.clientX,px:panX,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}
+});
+cv.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x;
+ if(!drag.moved&&Math.abs(dx)>10)drag.moved=true;
+ if(drag.moved&&PANMAX>0){const r=cv.getBoundingClientRect();setCam(drag.px-dx/r.width*2*PANW);if(save.hints&&!save.hints.pan){save.hints.pan=1;store()}}
+});
+cv.addEventListener('pointerup',e=>{
+ if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(d.moved)return;
  const r=cv.getBoundingClientRect();ptr.x=(e.clientX-r.left)/r.width*2-1;ptr.y=-(e.clientY-r.top)/r.height*2+1;
  ray.setFromCamera(ptr,cam);const h=ray.intersectObjects(hitMeshes,false);
  if(h.length)tapTable(T[h[0].object.userData.ti]);
 });
+cv.addEventListener('pointercancel',()=>{drag=null});
 
 /* ---------- effects ---------- */
 function floatText(x,y,txt,col,size){
+ x=Math.max(24,Math.min(VW-24,x));
  const o=document.createElement('div');o.className='fx';o.style.left=x+'px';o.style.top=y+'px';
  o.innerHTML=`<div class="ft" style="color:${col||'#fff'};font-size:${size||18}px">${txt}</div>`;
  (y>VH?stage:ui3).appendChild(o);if(y>VH){o.style.position='absolute';o.style.zIndex=16;o.style.pointerEvents='none'}
@@ -1108,7 +1165,9 @@ function drawParty(p){
   else p.bi.textContent=b==='ex'?'!':b==='menu'?'…':b==='angry'?'💢':b==='love'?'❤️':b==='yum'?'😋':'';
  }
  if(b){
-  const[x,y]=proj(...partyAnchor(p));p.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  const[x0,y]=proj(...partyAnchor(p)),x=Math.max(46,Math.min(VW-46,x0)),ed=x0<46?'L':x0>VW-46?'R':'';
+  if(p.ed!==ed){p.ed=ed;p.el.classList.toggle('edgeL',ed==='L');p.el.classList.toggle('edgeR',ed==='R')}
+  p.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
   if(b==='bar'||b==='ex'||b==='dish'){p.bar.style.width=(Math.max(0,p.p)*100).toFixed(1)+'%';p.bar.style.background=pcol(p.p)}
  }
 }
@@ -1220,7 +1279,7 @@ const LVPAGE=50,LVPAGES=Math.ceil(LEVELS/LVPAGE);let lvPage=0;
 function drawLevels(){
  const box=$('#lvs');if(!box)return;
  const a=lvPage*LVPAGE+1,z=Math.min(LEVELS,a+LVPAGE-1);let h='';
- for(let n=a;n<=z;n++){const lk=n>save.unlocked,b=save.best[n]||0,si=[1,10,20,40].indexOf(n);
+ for(let n=a;n<=z;n++){const lk=n>save.unlocked,b=save.best[n]||0,si=STAGES.findIndex(st=>st.from===n);
   h+=`${si>=0?`<div class="lvh">${STAGES[si].name} · up to ${STAGES[si].max} tables</div>`:''}<button class="lv${lk?' lk':''}${n===save.unlocked?' nx':''}${n>999?' k':''}" data-n="${n}" ${lk?'aria-disabled="true"':''} aria-label="Level ${n}"><b>${n}</b>${lk?LOCK:`<span class="ss">${starRow(b)}</span>`}</button>`}
  box.innerHTML=h;
  $('#pgNow').textContent=`Levels ${a}–${z}`;
@@ -1254,7 +1313,7 @@ function showTitle(){
 function grewTxt(n){
  if(n<2)return'';
  const t=tablesFor(n),pt=tablesFor(n-1),si=stageFor(n);
- if(si!==stageFor(n-1))return`🎉 Your restaurant got bigger! Welcome to the ${STAGES[si].name}, with room for ${STAGES[si].max} tables.`;
+ if(si!==stageFor(n-1))return`🎉 Your restaurant got bigger! Welcome to the ${STAGES[si].name}, with room for ${STAGES[si].max} tables and new ${STAGES[si].theme.name} tables.${si>=4?' Swipe left or right on the restaurant to look around.':''}`;
  if(t>pt)return`🪑 New table! You now have ${t} tables, so more guests can sit down.`;
  return'';
 }
@@ -1283,7 +1342,7 @@ ${G.n===3?'<p>Families need the big table for four.</p>':''}
 <button class="btn alt" id="bShopI">Shop · $${save.coins}</button>
 <button class="btn alt" id="bMenu">Levels</button>
 </div>`);
- on('bGo',()=>{if(!G.resumed){save.cp=null;store()}ovHide();G.running=true;last=performance.now();saveCP()});
+ on('bGo',()=>{if(!G.resumed){save.cp=null;store()}ovHide();G.running=true;last=performance.now();saveCP();if(PANMAX>0&&!save.hints.pan)toast('Swipe left or right to see the whole restaurant')});
  on('bShopI',()=>{const n=G.n,cp=G.resumed?save.cp:null;showShop(()=>startLevel(n,false,cp))});
  on('bMenu',toMenu);
 }
