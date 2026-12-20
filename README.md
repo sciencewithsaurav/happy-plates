@@ -84,9 +84,11 @@ You start with 1 waiter, Chef Bruno and 2 stoves. Money you earn is saved, and y
 
 | Item | Price | What it does |
 | --- | --- | --- |
-| Waiters 2, 3, 4 and 5 | $1500, $2500, $3500, $4500 | More waiters take orders and serve at the same time |
-| Chefs 2, 3, 4 and 5 (Meera, Kai, Rosa, Omar) | $2000, $3000, $4000, $5000 | Each extra chef makes dishes cook faster |
-| Stoves 3 and 4 | $500 each | Cook more dishes at once |
+| Waiters 2, 3, 4 and 5 | $5,000, $30,000, $80,000, $140,000 | More waiters take orders and serve at the same time |
+| Chefs 2, 3, 4 and 5 (Meera, Kai, Rosa, Omar) | $8,000, $35,000, $90,000, $160,000 | Each extra chef makes dishes cook faster |
+| Stoves 3 and 4 | $2,000, $15,000 | Cook more dishes at once |
+
+Prices are spread across the 1000 levels. Playing each level once earns about $15,000 by level 50, $50,000 by level 100 and $390,000 by level 500, so a careful saver gets the third stove around level 15 and the full team only around level 650.
 
 When there are several waiters, each new job goes to whoever is least busy.
 
