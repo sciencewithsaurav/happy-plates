@@ -76,7 +76,7 @@ As you go up the levels, the room gets bigger and new tables appear, so more gue
 
 From the Garden hall on, the restaurant is wider than the screen: swipe left or right on it to look around. A guest waiting at a table you can't see shows their bubble at the edge of the screen, and you can tap it there. A big room means more walking, so hiring more waiters in the shop helps a lot.
 
-Cooking starts very slow (at level 1, fries take about 34 seconds to burn with one chef) and gets a little faster with every level, reaching its fastest at level 1000 (about 5 seconds). Guests are more patient and arrive a little further apart while cooking is slow. From around level 50, busy levels need more stoves and chefs from the shop.
+Cooking starts very slow (at level 1, fries take about 24 seconds to burn with one chef) and gets a little faster with every level, reaching its fastest at level 1000 (about 5 seconds). Guests are more patient and arrive a little further apart while cooking is slow. From around level 50, busy levels need more stoves and chefs from the shop. Couples and solo guests leave the 4-seat tables free while a family is waiting, and the first two rooms have extra 4-seat tables so families can find a seat.
 
 ## Shop
 

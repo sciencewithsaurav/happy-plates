@@ -371,8 +371,8 @@ function tablesFor(n){
  const step=Math.max(1,Math.floor((next-st.from)/(st.max-prev)));
  return Math.min(st.max,prev+1+Math.floor((n-st.from)/step));
 }
-/* cooking time multiplier for a level: 4.8 at level 1, slowly down to 0.75 at level 1000 */
-const cookLv=n=>.75+4.05*Math.pow(1-(n-1)/(LEVELS-1),1.6);
+/* cooking time multiplier for a level: 3.4 at level 1, slowly down to 0.75 at level 1000 */
+const cookLv=n=>.75+2.65*Math.pow(1-(n-1)/(LEVELS-1),1.6);
 function levelCfg(n){
  const k=Math.min(n,10),tables=tablesFor(n),more=Math.min(10,Math.max(0,tables-6)),si=stageFor(n),lv=cookLv(n),gs=1+(lv-.75)*.08;
  return{n,
@@ -423,7 +423,7 @@ const THEMES=[
 const STAGES=STAGE_DEF.map(([from,name,nc,nr],i)=>({from,name,max:nc*nr,
  cols:[...Array(nc)].map((_,c)=>+((c-(nc-1)/2)*2.9).toFixed(2)),
  rows:i===0?[-1.7,1.5]:[...Array(nr)].map((_,r)=>+(-1.9+r*2.9).toFixed(2)),
- wx:i<2?5.5:(nc-1)/2*2.9+2.65,big:c=>nc===3?c===1:c>0&&c<nc-1,
+ wx:i<2?5.5:(nc-1)/2*2.9+2.65,big:(c,r)=>nc===3?(c===1||r===0):c>0&&c<nc-1,
  order:i===0?[3,5,0,4,2,1]:null,cam:[[1,-1.25],[1.12,-.2],[1.25,-.25],[1.36,.85]][i]||null,theme:THEMES[i]}));
 const BACKZ=-3.5;
 let TDEF=[],UNLOCK=[],WX=5.5,FRONTZ=3.9,ENTX=-4.0,OUTZ=8.6,DOORZ=5.6,QAPP=5.3,QSPOT=[];
@@ -915,8 +915,10 @@ function spawnParty(size){
  const tb=freeTable(size);if(tb)toTable(p,tb);else toQueue(p);
 }
 function freeTable(size){
+ /* small groups leave the 4-seat tables free while a family is waiting in line */
+ const famWaiting=size<3&&G.queue.some(q=>q.size>=3);
  let best=null;
- for(const t of T){if(t.locked||t.party||t.n<size||G.t<t.freeAt)continue;if(!best||t.n<best.n||(t.n===best.n&&t.z>best.z))best=t}
+ for(const t of T){if(t.locked||t.party||t.n<size||G.t<t.freeAt)continue;if(famWaiting&&t.n>=4)continue;if(!best||t.n<best.n||(t.n===best.n&&t.z>best.z))best=t}
  return best;
 }
 function toTable(p,tb){
