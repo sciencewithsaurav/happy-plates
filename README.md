@@ -92,6 +92,8 @@ Prices are spread across the 1000 levels. Playing each level once earns about $1
 
 When there are several waiters, each new job goes to whoever is least busy.
 
+Once you have more than the starting team, the level screen lets you choose how many of your waiters, chefs and stoves to use for that level, from the starting team up to everyone you own. Your choice is remembered for the next levels, and anyone new you buy joins the team straight away.
+
 ## Saving your progress
 
 - Your levels, stars, money and team are saved on your device automatically.

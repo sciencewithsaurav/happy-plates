@@ -237,6 +237,15 @@ button{font:inherit;color:inherit}
 .code:focus-visible{outline:3px solid var(--teal)}
 .code.big{text-align:center;font:700 26px/1.2 ui-monospace,Menlo,monospace;letter-spacing:4px;padding:10px 6px;text-transform:uppercase}
 .code.big::placeholder{font:500 17px Fredoka,sans-serif;letter-spacing:0;text-transform:none;opacity:.6}
+.pick{margin-top:10px;background:#fff;border:2px solid #f0d6b4;border-radius:14px;padding:8px 10px;display:grid;gap:6px;text-align:left}
+.pickh{margin:0!important;font-size:15px!important;font-weight:600}
+.prow{display:flex;align-items:center;gap:8px}
+.prow .pl{flex:1;min-width:0;font-size:16px;font-weight:600}.prow .pl .em{font-size:20px;margin-right:6px}
+.stp{flex:none;width:46px;height:42px;border:3px solid var(--ink);border-radius:12px;background:#fde3c0;color:var(--ink);font:700 24px/1 Fredoka,sans-serif;box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.stp:disabled{opacity:.35;box-shadow:none;cursor:default}
+.stp:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.stp:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.pv{flex:none;min-width:58px;text-align:center}.pv b{font:700 22px Fredoka,sans-serif;color:var(--red)}.pv small{font-size:13px;font-weight:600;opacity:.7}
 .newstaff{background:#e3f4ef;border:2px solid #9fd3c7;border-radius:14px;padding:8px 10px;font-weight:600}
 .chefpic{margin:-74px auto 0;width:84px;height:96px;display:grid;place-items:center;font-size:64px}
 </style>
@@ -264,7 +273,7 @@ addEventListener('resize',fit);
 
 /* ---------- saved progress ---------- */
 const KEY='happy-plates-3d-v1';
-const save={unlocked:1,best:{},hints:{},muted:false,coins:0,staff:{waiters:1,chefs:1,stoves:2}};
+const save={unlocked:1,best:{},hints:{},muted:false,coins:0,staff:{waiters:1,chefs:1,stoves:2},use:{}};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object')Object.assign(save,d)}catch(e){}
 const MAXLV=1000;
 const STAFF_RANGE={waiters:[1,5],chefs:[1,5],stoves:[2,4]};
@@ -274,6 +283,8 @@ function cleanSave(){
  if(!save.hints||typeof save.hints!=='object')save.hints={};
  if(!save.staff||typeof save.staff!=='object')save.staff={};
  for(const k in STAFF_RANGE){const v=+save.staff[k],[lo,hi]=STAFF_RANGE[k];save.staff[k]=Number.isFinite(v)?Math.min(hi,Math.max(lo,Math.round(v))):lo}
+ /* use: how many of the team the player picked for levels; a missing entry means the whole team */
+ const use={};if(save.use&&typeof save.use==='object')for(const k in STAFF_RANGE){const v=+save.use[k];if(Number.isFinite(v)&&save.use[k]!==null)use[k]=Math.min(STAFF_RANGE[k][1],Math.max(STAFF_RANGE[k][0],Math.round(v)))}save.use=use;
  save.coins=Number.isFinite(+save.coins)?Math.max(0,Math.round(+save.coins)):0;
  save.muted=save.muted===true;
  const c=save.cp;
@@ -282,6 +293,9 @@ function cleanSave(){
 }
 cleanSave();
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+/* the team that plays: the player's pick, never more than they own */
+function teamUse(){const r={};for(const k in STAFF_RANGE){const own=save.staff[k],v=save.use[k];r[k]=v==null?own:Math.min(own,Math.max(STAFF_RANGE[k][0],v))}return r}
+const canPick=()=>Object.keys(STAFF_RANGE).some(k=>save.staff[k]>STAFF_RANGE[k][0]);
 
 /* ---------- sound ---------- */
 let AC=null,NB=null;
@@ -374,7 +388,7 @@ function tablesFor(n){
 /* cooking time multiplier for a level: 3.4 at level 1, slowly down to 0.75 at level 1000 */
 const cookLv=n=>.75+2.65*Math.pow(1-(n-1)/(LEVELS-1),1.6);
 function levelCfg(n){
- const k=Math.min(n,10),tables=tablesFor(n),more=Math.min(10,Math.max(0,tables-6)),si=stageFor(n),lv=cookLv(n),gs=1+(lv-.75)*.08;
+ const k=Math.min(n,10),tables=tablesFor(n),more=Math.min(10,Math.max(0,tables-6)),si=stageFor(n),lv=cookLv(n),gs=1+(lv-.75)*.08,tm=teamUse();
  return{n,
   stage:si,
   dishes:menuFor(n),
@@ -382,13 +396,13 @@ function levelCfg(n){
   tables,
   fam:n<3?0:Math.min(.45,.2+(n-3)*.04),
   couple:n<2?0:.3,
-  waiters:save.staff.waiters,
-  cooks:save.staff.chefs,
-  stoves:save.staff.stoves,
+  waiters:tm.waiters,
+  cooks:tm.chefs,
+  stoves:tm.stoves,
   wspeed:Math.min(6.4+Math.max(0,si-3)*.2,4.2+(n-1)*.15+more*.05),
   noteT:Math.max(.3,.6-(n-1)*.03),
   lvMul:lv,
-  cookMul:lv*[1,.86,.74,.65,.58][save.staff.chefs-1],
+  cookMul:lv*[1,.86,.74,.65,.58][tm.chefs-1],
   z2:Math.max(.45,.55-(n-1)*.01),
   z3:Math.min(.95,.9+(n-1)*.005),
   pat:Math.max(.85,1.7-(n-1)*.09),
@@ -1403,7 +1417,7 @@ function grewTxt(n){
  return'';
 }
 function showIntro(){
- const c=G.cfg,nw=G.n<=9?[INTRO[G.n-1]]:[],fresh=G.n>9?newDishesAt(G.n):[],fams=c.fam>0;
+ const c=G.cfg,nw=G.n<=9?[INTRO[G.n-1]]:[],fresh=G.n>9?newDishesAt(G.n):[],fams=c.fam>0,pick=canPick();
  const team=CHEF_LOOKS.slice(0,c.cooks).map(k=>`<span class="em">${k.e}</span> ${k.name.replace('Chef ','')}`).join(' · ');
  const list=(nw.length?nw:c.dishes).map(k=>DISH[k]);
  ov(`<div class="card">
@@ -1412,9 +1426,10 @@ function showIntro(){
 ${grewTxt(G.n)?`<p class="newstaff grow">${grewTxt(G.n)}</p>`:''}
 ${fresh.length?`<p class="newstaff">🍽️ New dish: ${fresh.map(k=>DISH[k].e+' '+DISH[k].n).join(', ')}! Check its recipe below.</p>`:''}
 ${G.resumed?`<p class="newstaff">Welcome back! You had served ${G.stats.served} of ${G.list.length} groups and earned $${fmt(G.money)}. Pick up where you left off.</p>`:''}
-<div class="facts"><span>${c.tables} tables</span><span>${c.waiters} waiter${c.waiters>1?'s':''}</span><span>${c.cooks} cook${c.cooks>1?'s':''}</span><span>${c.stoves} stoves</span><span>Team skill ${G.n}</span>${fams?'<span>Families visit</span>':''}</div>
+<div class="facts"><span>${c.tables} tables</span>${pick?'':`<span>${c.waiters} waiter${c.waiters>1?'s':''}</span><span>${c.cooks} cook${c.cooks>1?'s':''}</span><span>${c.stoves} stoves</span>`}<span>Team skill ${G.n}</span>${fams?'<span>Families visit</span>':''}</div>
+${pick?`<div class="pick"><p class="pickh">Choose your team for this level</p>${PICK.map(([k,icon,name])=>{const v=k==='waiters'?c.waiters:k==='chefs'?c.cooks:c.stoves,own=save.staff[k],lo=STAFF_RANGE[k][0];return`<div class="prow"><span class="pl"><span class="em">${icon}</span>${name}</span><button class="stp" data-k="${k}" data-d="-1" ${v<=lo?'disabled':''} aria-label="Fewer ${name.toLowerCase()}">−</button><span class="pv" aria-live="polite"><b>${v}</b><small> of ${own}</small></span><button class="stp" data-k="${k}" data-d="1" ${v>=own?'disabled':''} aria-label="More ${name.toLowerCase()}">+</button></div>`}).join('')}</div>`:''}
 <p class="team">Kitchen team: ${team}</p>
-${c.waiters<(c.tables>=12?3:c.tables>=9?2:1)?'<p class="tiny">Tip: more tables means more walking. Hire another waiter in the shop.</p>':''}
+${c.waiters<(c.tables>=12?3:c.tables>=9?2:1)?`<p class="tiny">Tip: more tables means more walking. ${save.staff.waiters>c.waiters?'Add another waiter to your team above.':'Hire another waiter in the shop.'}</p>`:''}
 ${G.n===1?`<ul class="how">
 <li><span class="em">❗</span>Guests sit by themselves. Tap a table with “!” to take the order.</li>
 <li><span class="em">🥔</span>Tap the food shown on the board, then it cooks.</li>
@@ -1430,7 +1445,14 @@ ${G.n===3?'<p>Families need the big table for four.</p>':''}
  on('bGo',()=>{if(!G.resumed){save.cp=null;store()}ovHide();G.running=true;last=performance.now();saveCP();if(PANMAX>0&&!save.hints.pan)toast('Swipe left or right to see the whole restaurant')});
  on('bShopI',()=>{const n=G.n,cp=G.resumed?save.cp:null;showShop(()=>startLevel(n,false,cp))});
  on('bMenu',toMenu);
+ $('#ov').querySelectorAll('.stp').forEach(b=>b.addEventListener('click',()=>{
+  audio();const k=b.dataset.k,own=save.staff[k],v=Math.min(own,Math.max(STAFF_RANGE[k][0],teamUse()[k]+(+b.dataset.d)));
+  if(v>=own)delete save.use[k];else save.use[k]=v;store();SFX.pop();
+  const sc=$('#ov').scrollTop,n=G.n,cp=G.resumed?save.cp:null;
+  startLevel(n,true,cp);showIntro();const cd=$('#ov .card');if(cd)cd.style.animation='none';$('#ov').scrollTop=sc;
+ }));
 }
+const PICK=[['waiters','🤵','Waiters'],['chefs','🧑‍🍳','Chefs'],['stoves','🔥','Stoves']];
 function endLevel(){
  if(!G.running)return;
  G.running=false;hideHint();
@@ -1480,7 +1502,7 @@ function showShop(back){
  $('#ov').querySelectorAll('.buy').forEach(b=>b.addEventListener('click',()=>{
   audio();const it=SHOP.find(x=>x.k===b.dataset.k),nx=save.staff[it.k]+1,pr=it.price[nx];
   if(!pr||save.coins<pr){SFX.nope();return}
-  save.coins-=pr;save.staff[it.k]=nx;store();SFX.coin();showShop(back);
+  save.coins-=pr;save.staff[it.k]=nx;delete save.use[it.k];store();SFX.coin();showShop(back);
  }));
  on('bBack',back);
 }
@@ -1519,6 +1541,10 @@ function readSaveCode(t){
  if(u>LEVELS||w>5||ch>5||sv>4)return null;
  return{u,c,staff:{waiters:w,chefs:ch,stoves:sv}};
 }
+const SECRETS={
+ 'b1caee2a06d51d0e86893b639110ecdb4996c737904e3eb8563fe16b419885dd':'Unlocked all levels, waiters, chefs and stoves!',
+ 'df5aed33530f535146d59dcf2ad70a978b33c9a4d69bf83a3461bca10b2ed836':'Expert cook! Everything is unlocked'
+};
 function showCode(){
  const code=makeSaveCode();
  ov(`<div class="card"><h1>Save code</h1>
@@ -1552,13 +1578,13 @@ function showCode(){
   }catch(e){bad()}
  };
  on('bLoad',()=>{
-  const t=($('#codeIn').value||'').trim().replace(/\s+/g,'');
-  if(/^\d{10}$/.test(t)){
-   /* secret code: only its fingerprint is kept here, never the code itself */
+  const t=($('#codeIn').value||'').trim().replace(/\s+/g,'').toUpperCase();
+  if(/^[0-9A-Z]{6,16}$/.test(t)&&window.crypto&&crypto.subtle){
+   /* secret codes: only their fingerprints are kept here, never the codes themselves */
    try{crypto.subtle.digest('SHA-256',new TextEncoder().encode('happy-plates:'+t)).then(buf=>{
-    const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-    if(hex!=='b1caee2a06d51d0e86893b639110ecdb4996c737904e3eb8563fe16b419885dd')return loadSave();
-    save.unlocked=LEVELS;for(const k in STAFF_RANGE)save.staff[k]=STAFF_RANGE[k][1];save.cp=null;store();toast('Unlocked all levels, waiters, chefs and stoves!');SFX.coin();toMenu();
+    const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join(''),msg=SECRETS[hex];
+    if(!msg)return loadSave();
+    save.unlocked=LEVELS;for(const k in STAFF_RANGE)save.staff[k]=STAFF_RANGE[k][1];save.use={};save.cp=null;store();toast(msg);SFX.coin();toMenu();
    },loadSave)}catch(e){loadSave()}
    return;
   }
