@@ -28,7 +28,8 @@ import androidx.webkit.WebViewAssetLoader;
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START = "https://" + HOST + "/assets/www/index.html";
-    private static final int BG = 0xFF2A1410;
+    // Same colour as the top of the game's score bar, so the strip by the camera cutout blends in.
+    private static final int BG = 0xFF4B2717;
 
     private WebView web;
 
