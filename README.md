@@ -14,7 +14,7 @@ Guests who get their food in time pay you, plus a tip if they're happy. If a gro
 
 ## Levels
 
-There are 1000 levels, shown 50 at a time in the level list (use the arrows to flip pages). Each one starts with 5 stars. An unhappy group costs a whole star and a wrong ingredient costs half a star. You need some stars left to pass and unlock the next level. Your best stars are saved in the browser.
+There are 1000 levels, shown 50 at a time in the level list (use the arrows to flip pages). Each one starts with 5 stars. An unhappy group costs a whole star and a wrong ingredient costs half a star. Levels 1 to 50 are open from the start, so players who find the early levels slow can jump ahead; after that, you need some stars left to pass and unlock the next level. The main **Play** button always offers the level after the highest one you've won. Your best stars are saved in the browser.
 
 There are 31 dishes. A new one arrives at every level up to 9, then every 3 levels from level 11 to 74.
 
