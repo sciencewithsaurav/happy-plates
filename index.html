@@ -238,15 +238,22 @@ button{font:inherit;color:inherit}
 .code:focus-visible{outline:3px solid var(--teal)}
 .code.big{text-align:center;font:700 26px/1.2 ui-monospace,Menlo,monospace;letter-spacing:4px;padding:10px 6px;text-transform:uppercase}
 .code.big::placeholder{font:500 17px Fredoka,sans-serif;letter-spacing:0;text-transform:none;opacity:.6}
-.pick{margin-top:10px;background:#fff;border:2px solid #f0d6b4;border-radius:14px;padding:8px 10px;display:grid;gap:6px;text-align:left}
-.pickh{margin:0!important;font-size:15px!important;font-weight:600}
-.prow{display:flex;align-items:center;gap:8px}
-.prow .pl{flex:1;min-width:0;font-size:16px;font-weight:600}.prow .pl .em{font-size:20px;margin-right:6px}
-.stp{flex:none;width:46px;height:42px;border:3px solid var(--ink);border-radius:12px;background:#fde3c0;color:var(--ink);font:700 24px/1 Fredoka,sans-serif;box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.pick{margin-top:8px;background:#fff;border:2px solid #f0d6b4;border-radius:14px;padding:6px 5px 6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.pickh{grid-column:1/-1;margin:0!important;font-size:14px!important;font-weight:600}
+.pcell{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;background:#fdf0dd;border-radius:10px;padding:4px 0 6px}
+.pcell .pl{font-size:14px;font-weight:600;white-space:nowrap}.pcell .pl .em{font-size:17px;margin-right:3px}
+.pctl{display:flex;align-items:center;gap:2px}
+.stp{flex:none;width:34px;height:38px;border:2px solid var(--ink);border-radius:10px;background:#fde3c0;color:var(--ink);font:700 22px/1 Fredoka,sans-serif;box-shadow:0 3px 0 var(--ink);cursor:pointer;padding:0}
 .stp:disabled{opacity:.35;box-shadow:none;cursor:default}
 .stp:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .stp:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.pv{flex:none;min-width:58px;text-align:center}.pv b{font:700 22px Fredoka,sans-serif;color:var(--red)}.pv small{font-size:13px;font-weight:600;opacity:.7}
+.pv{flex:none;min-width:29px;text-align:center;white-space:nowrap}.pv b{font:700 20px Fredoka,sans-serif;color:var(--red)}.pv small{font-size:12px;font-weight:600;opacity:.7}
+.resume{background:#e3f4ef;border:2px solid #9fd3c7;border-radius:12px;padding:5px 8px;font-size:14px!important;font-weight:600}
+.btnrow{display:flex;gap:8px}.btnrow .btn{flex:1;min-width:0;font-size:16px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.intro{padding:16px 14px 14px}.intro h1{font-size:40px}.intro .goal{margin-top:4px}.intro .facts{margin-top:8px}.intro .facts span{font-size:13px;padding:3px 9px}
+.intro h3{margin:10px 0 6px}.intro .team{margin-top:6px}.intro .btn{margin-top:10px}.intro .newstaff{padding:6px 8px;font-size:14px}
+.recipes.sm{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.recipes.sm .rc{padding:4px 1px}.recipes.sm .big{font-size:22px}.recipes.sm b{font-size:12px;overflow:hidden;text-overflow:ellipsis}.recipes.sm .ings{font-size:12px}
 .newstaff{background:#e3f4ef;border:2px solid #9fd3c7;border-radius:14px;padding:8px 10px;font-weight:600}
 .chefpic{margin:-74px auto 0;width:84px;height:96px;display:grid;place-items:center;font-size:64px}
 </style>
@@ -1448,15 +1455,14 @@ function showIntro(){
  const c=G.cfg,nw=G.n<=9?[INTRO[G.n-1]]:[],fresh=G.n>9?newDishesAt(G.n):[],fams=c.fam>0,pick=canPick();
  const team=CHEF_LOOKS.slice(0,c.cooks).map(k=>`<span class="em">${k.e}</span> ${k.name.replace('Chef ','')}`).join(' · ');
  const list=(nw.length?nw:c.dishes).map(k=>DISH[k]);
- ov(`<div class="card">
+ ov(`<div class="card intro">
 <h1>Level ${G.n}</h1>
 <p class="goal">Serve <b>${G.list.length}</b> groups of guests</p>
 ${grewTxt(G.n)?`<p class="newstaff grow">${grewTxt(G.n)}</p>`:''}
-${fresh.length?`<p class="newstaff">🍽️ New dish: ${fresh.map(k=>DISH[k].e+' '+DISH[k].n).join(', ')}! Check its recipe below.</p>`:''}
-${G.resumed?`<p class="newstaff">Welcome back! You had served ${G.stats.served} of ${G.list.length} groups and earned $${fmt(G.money)}. Pick up where you left off.</p>`:''}
+${G.resumed?`<p class="resume">Welcome back! ${G.stats.served} of ${G.list.length} served so far, $${fmt(G.money)} earned.</p>`:''}
 <div class="facts"><span>${c.tables} tables</span>${pick?'':`<span>${c.waiters} waiter${c.waiters>1?'s':''}</span><span>${c.cooks} cook${c.cooks>1?'s':''}</span><span>${c.stoves} stoves</span>`}<span>Team skill ${G.n}</span>${fams?'<span>Families visit</span>':''}</div>
-${pick?`<div class="pick"><p class="pickh">Choose your team for this level</p>${PICK.map(([k,icon,name])=>{const v=k==='waiters'?c.waiters:k==='chefs'?c.cooks:c.stoves,own=save.staff[k],lo=STAFF_RANGE[k][0];return`<div class="prow"><span class="pl"><span class="em">${icon}</span>${name}</span><button class="stp" data-k="${k}" data-d="-1" ${v<=lo?'disabled':''} aria-label="Fewer ${name.toLowerCase()}">−</button><span class="pv" aria-live="polite"><b>${v}</b><small> of ${own}</small></span><button class="stp" data-k="${k}" data-d="1" ${v>=own?'disabled':''} aria-label="More ${name.toLowerCase()}">+</button></div>`}).join('')}</div>`:''}
-<p class="team">Kitchen team: ${team}</p>
+${pick?`<div class="pick"><p class="pickh">Choose your team for this level</p>${PICK.map(([k,icon,name])=>{const v=k==='waiters'?c.waiters:k==='chefs'?c.cooks:c.stoves,own=save.staff[k],lo=STAFF_RANGE[k][0];return`<div class="pcell"><span class="pl"><span class="em">${icon}</span>${name}</span><div class="pctl"><button class="stp" data-k="${k}" data-d="-1" ${v<=lo?'disabled':''} aria-label="Fewer ${name.toLowerCase()}">−</button><span class="pv" aria-live="polite" aria-label="${v} of ${own} ${name.toLowerCase()}"><b>${v}</b><small>/${own}</small></span><button class="stp" data-k="${k}" data-d="1" ${v>=own?'disabled':''} aria-label="More ${name.toLowerCase()}">+</button></div></div>`}).join('')}</div>`:''}
+${pick?'':`<p class="team">Kitchen team: ${team}</p>`}
 ${c.waiters<(c.tables>=12?3:c.tables>=9?2:1)?`<p class="tiny">Tip: more tables means more walking. ${save.staff.waiters>c.waiters?'Add another waiter to your team above.':'Hire another waiter in the shop.'}</p>`:''}
 ${G.n===1?`<ul class="how">
 <li><span class="em">❗</span>Guests sit by themselves. Tap a table with “!” to take the order.</li>
@@ -1467,9 +1473,8 @@ ${G.n===3?'<p>Families need the big table for four.</p>':''}
 <h3>${nw.length?'New on the menu':'On the menu'}</h3>
 <div class="recipes${list.length>4?' sm':''}">${list.map(d=>`<div class="rc${list.length===1?' one':''}${fresh.some(k=>DISH[k]===d)?' nw':''}"><span class="em big">${d.e}</span><div><b>${list.length>4&&d.n==='Veggie soup'?'Soup':d.n}</b><span class="em ings">${d.ing.map(k=>ING[k][0]).join('')}</span></div></div>`).join('')}</div>
 <button class="btn" id="bGo">${G.resumed?'Resume':'Start'} level ${G.n}</button>
-<button class="btn alt" id="bShopI">Shop · $${fmt(save.coins)}</button>
-<button class="btn alt" id="bMenu">Levels</button>
-</div>`);
+<div class="btnrow"><button class="btn alt" id="bShopI">Shop · $${fmt(save.coins)}</button><button class="btn alt" id="bMenu">Levels</button></div>
+</div>`);fitCard();
  on('bGo',()=>{if(!G.resumed){save.cp=null;store()}ovHide();G.running=true;last=performance.now();saveCP();if(PANMAX>0&&!save.hints.pan)toast('Swipe left or right to see the whole restaurant')});
  on('bShopI',()=>{const n=G.n,cp=G.resumed?save.cp:null;showShop(()=>startLevel(n,false,cp))});
  on('bMenu',toMenu);
@@ -1481,6 +1486,8 @@ ${G.n===3?'<p>Families need the big table for four.</p>':''}
  }));
 }
 const PICK=[['waiters','🤵','Waiters'],['chefs','🧑‍🍳','Chefs'],['stoves','🔥','Stoves']];
+/* shrink the level card a little if it would still need scrolling on this screen */
+function fitCard(){const o=$('#ov'),c=o&&o.querySelector('.card');if(!c)return;c.style.zoom='';const av=o.clientHeight-32,h=c.offsetHeight+8;if(h>av)c.style.zoom=Math.max(.72,av/h).toFixed(3)}
 function endLevel(){
  if(!G.running)return;
  G.running=false;hideHint();
