@@ -58,7 +58,7 @@ Families of 3 or 4 start visiting in level 3. They need a big table for four, or
 
 ## Your restaurant grows
 
-As you go up the levels, the room gets bigger and new tables appear, so more guests can sit down at once. Each phase also has its own look, inspired by warm bistros and sunny cafés: rich walls with a lighter band near the ceiling, wood trims, framed paintings and wall lamps, light tables that stand out, and a floor in a third colour. Levels also get longer, with more groups to serve: about 10 groups at level 10, 32 at level 100, and up to 41 by level 1000.
+As you go up the levels, the room gets bigger and new tables appear, so more guests can sit down at once. From the Wide hall on, the kitchen grows with the dining room too: its walls and pass counter get wider, and the extra space fills with freezers, ovens, pantry shelves, sinks, prep counters and dish racks. Each phase also has its own look, inspired by warm bistros and sunny cafés: rich walls with a lighter band near the ceiling, wood trims, framed paintings and wall lamps, light tables that stand out, and a floor in a third colour. Levels also get longer, with more groups to serve: about 10 groups at level 10, 32 at level 100, and up to 41 by level 1000.
 
 | Levels | Room | Tables | Look |
 | --- | --- | --- | --- |

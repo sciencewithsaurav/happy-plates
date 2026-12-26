@@ -468,6 +468,8 @@ const STAGES=STAGE_DEF.map(([from,name,nc,nr],i)=>({from,name,max:nc*nr,
  rows:i===0?[-1.7,1.5]:[...Array(nr)].map((_,r)=>+(-1.9+r*2.9).toFixed(2)),
  wx:i<2?5.5:(nc-1)/2*2.9+2.65,big:(c,r)=>nc===3?(c===1||r===0):c>0&&c<nc-1,
  order:i===0?[3,5,0,4,2,1]:null,cam:[[1,-1.25],[1.12,-.2],[1.25,-.25],[1.36,.85]][i]||null,theme:THEMES[i]}));
+/* half width of the kitchen: the first two rooms share one size, then it grows with each wider hall */
+const kitchenHW=si=>si<2?5.5:+(STAGES[si].wx-.55).toFixed(2);
 const BACKZ=-3.5;
 let TDEF=[],UNLOCK=[],WX=5.5,FRONTZ=3.9,ENTX=-4.0,OUTZ=8.6,DOORZ=5.6,QAPP=5.3,QSPOT=[];
 function layoutStage(si){
@@ -641,7 +643,7 @@ const CHEF_LOOKS=[
  {name:'Chef Rosa',e:'👩‍🍳',skin:0xf2c4a0,scarf:0x8e5bb5,apron:0x5b3f8f,hat:'short',nomust:true,st:'bun',hair:0x7a3b1e},
  {name:'Chef Omar',e:'👨‍🍳',skin:0x9a6644,scarf:0x2e9e94,apron:0x8a4b2a,hat:'tall',hair:0x1d1d24}
 ];
-let KW=[],KB=null,KF=null,ROOMS=[],curStage=-1,buildRoom=()=>{},ringTex=null,CAMK=1,CAMZ=-1.25,panX=0,PANMAX=0,PANW=6;
+let KITCH=[],buildKitchen=()=>null,ROOMS=[],curStage=-1,buildRoom=()=>{},ringTex=null,CAMK=1,CAMZ=-1.25,panX=0,PANMAX=0,PANW=6;
 let T=[],STV=[],PASS=[],PREP=[],CHEFS=[],WAITERS=[],hitMeshes=[],winM=[],flameM=null,drawMenuBoard=()=>{};
 const gingM={},clothM={};
 function build3D(){
@@ -658,21 +660,20 @@ function build3D(){
  scene.add(dl);
 
  const kT=ctex(64,64,g=>{g.fillStyle='#d3cec6';g.fillRect(0,0,64,64);g.fillStyle='#c4beb5';g.fillRect(0,0,32,32);g.fillRect(32,32,32,32)},14,4);
- const kf=add(scene,new THREE.PlaneGeometry(11,3.0),new THREE.MeshToonMaterial({map:kT}),0,.004,-6.4,false);kf.rotation.x=-Math.PI/2;KF=kf;
-
  const tileT=ctex(64,64,g=>{g.fillStyle='#c9c4bc';g.fillRect(0,0,64,64);g.fillStyle='#e8e5df';g.fillRect(2,2,60,28);g.fillStyle='#e2ded7';g.fillRect(-30,34,60,28);g.fillRect(34,34,60,28)});
  const WH=5.5;
- const wall=(x,z,len,h,y,ry,tex,per)=>{const p=add(scene,new THREE.PlaneGeometry(len,h),new THREE.MeshToonMaterial({map:retex(tex,len/per,h/per)}),x,y,z,false);p.rotation.y=ry;return p};
- KW.push(wall(0,-7.9,11,WH,WH/2,0,tileT,.7));
- KB=box(scene,11,.16,.03,0x95a99c,0,1.55,-7.88,false);KB.material=KB.material.clone();
- const L=-5.5,Rx=5.5;
- KW.push(wall(L,-6.4,3.0,WH,WH/2,Math.PI/2,tileT,.7),wall(Rx,-6.4,3.0,WH,WH/2,-Math.PI/2,tileT,.7));
- const wain=0x7d6a5b;
+ const KZ=-7.86,steel=0xaeb8bf,copper=0xc4743a;
+ const mos=ctex(64,32,g=>{g.fillStyle='#cfc8bd';g.fillRect(0,0,64,32);const cs=['#9fb7a6','#d9997d','#efe4d2','#e2bd72','#8eaec4'];let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let y=0;y<32;y+=8)for(let x=0;x<64;x+=8){g.fillStyle=cs[Math.floor(r()*cs.length)];g.fillRect(x+1,y+1,6,6)}},11,1);
+ const menuC=document.createElement('canvas');menuC.width=256;menuC.height=160;const menuT=new THREE.CanvasTexture(menuC);
+ drawMenuBoard=dishes=>{const g=menuC.getContext('2d');g.fillStyle='#7a5a42';g.fillRect(0,0,256,160);g.fillStyle='#2f3b36';g.fillRect(10,10,236,140);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(16,120,224,3);g.fillStyle='#f4efe6';g.font='600 30px Fredoka, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Menu',128,34);g.font='30px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';const n=dishes.length,per=Math.min(5,n),rows=Math.ceil(n/per);dishes.forEach((d,i)=>{const r=Math.floor(i/per),c=i%per,cnt=r<rows-1?per:n-per*(rows-1);g.fillText(DISH[d].e,128+(c-(cnt-1)/2)*42,rows>1?72+r*40:92)});menuT.needsUpdate=true};
+ drawMenuBoard(['fries']);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>drawMenuBoard(G?G.cfg.dishes:['fries']));
+ const menuM=new THREE.MeshToonMaterial({map:menuT});
+ const signT=labelTex(512,128,(g,w,h)=>{g.fillStyle='#e0442e';g.beginPath();g.roundRect?g.roundRect(6,6,w-12,h-12,26):g.rect(6,6,w-12,h-12);g.fill();g.lineWidth=10;g.strokeStyle='#3a1f17';g.stroke();g.fillStyle='#fff4df';g.font='76px "Lilita One", Fredoka, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Happy Plates',w/2,h/2+4)});
+ const signM=new THREE.MeshBasicMaterial({map:signT,transparent:true});
+ const artT=ctex(128,96,g=>{g.fillStyle='#7a5a42';g.fillRect(0,0,128,96);g.fillStyle='#f3ead8';g.fillRect(8,8,112,80);g.fillStyle='#e8c35a';[[48,52,18],[78,56,16]].forEach(([x,y,r])=>{g.beginPath();g.ellipse(x,y,r,r*.8,0,0,7);g.fill()});g.fillStyle='#6f9a6a';g.beginPath();g.ellipse(60,32,12,6,.5,0,7);g.fill()});
+ const artM=new THREE.MeshToonMaterial({map:artT});
 
- // pass counter
- box(scene,7.6,1.0,.55,0x7a5c48,0,.5,-4.6);
- box(scene,7.8,.08,.85,0x9c7c62,0,1.04,-4.6);box(scene,7.8,.02,.06,0xb99a7e,0,1.09,-4.2,false);
- [-3,-1,1,3].forEach(x=>box(scene,.04,.7,.02,0x5f4636,x,.5,-4.32,false));
+ // pass plates and bell: the same spots in every kitchen
  const bell=new THREE.Group();bell.position.set(3.35,1.08,-4.45);scene.add(bell);
  add(bell,new THREE.CylinderGeometry(.15,.15,.04,16),M(0xb8862a),0,.02,0);add(bell,new THREE.SphereGeometry(.13,16,8,0,Math.PI*2,0,Math.PI/2),M(0xf2c14e),0,.03,0);
  PASS=PASSX.map(x=>{const pl=add(scene,geo('plate',()=>new THREE.CylinderGeometry(.27,.22,.05,20)),M(0xffffff),x,1.11,-4.55,false);const sp=sprite('🍔',.8);sp.position.set(x,1.5,-4.55);scene.add(sp);pl.visible=sp.visible=false;return{x,pl,sp,t:null}});
@@ -684,50 +685,87 @@ function build3D(){
  box(scene,1.3,.05,.62,0xd2bc9f,-1.6,1.0,-5.95);
  PREP=[0,1,2].map(i=>{const sp=sprite('🥔',.42);sp.position.set(-2.0+i*.4,1.2,-5.95);sp.visible=false;scene.add(sp);return sp});
  flameM=new THREE.MeshBasicMaterial({color:0xff7a2a});
- // back wall: fridge, shelves, sign, duct
- box(scene,1.2,2.5,.8,0xe8eef1,-4.6,1.25,-7.4);box(scene,.06,.9,.06,0x8a96a0,-4.1,1.5,-6.98,false);box(scene,1.2,.03,.82,0xc4ccd2,-4.6,1.55,-7.4,false);
- box(scene,3.0,.08,.42,0x7a5c48,-2.3,2.25,-7.66,false);
- // kitchen decor
- const KZ=-7.86,steel=0xaeb8bf,copper=0xc4743a;
- const mos=ctex(64,32,g=>{g.fillStyle='#cfc8bd';g.fillRect(0,0,64,32);const cs=['#9fb7a6','#d9997d','#efe4d2','#e2bd72','#8eaec4'];let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let y=0;y<32;y+=8)for(let x=0;x<64;x+=8){g.fillStyle=cs[Math.floor(r()*cs.length)];g.fillRect(x+1,y+1,6,6)}},11,1);
- add(scene,new THREE.PlaneGeometry(11,.5),new THREE.MeshToonMaterial({map:mos}),0,1.22,-7.885,false);
- box(scene,3.0,.07,.36,0x7a5c48,-2.3,2.85,-7.7,false);
- [0xd9763b,0xe3b23c,0x7a9a4e,0x9b5b3a,0xc94a3a,0x6d4c3d].forEach((c,i)=>{const x=-3.6+i*.3;add(scene,geo('jar',()=>new THREE.CylinderGeometry(.08,.08,.22,12)),M(c),x,2.99,-7.68,false);add(scene,geo('lid',()=>new THREE.CylinderGeometry(.088,.088,.05,12)),M(0xefe9df),x,3.12,-7.68,false)});
- for(let i=0;i<4;i++)add(scene,geo('dplate',()=>new THREE.CylinderGeometry(.19,.17,.03,18)),M(0xf4f1ea),-1.45,2.9+i*.035,-7.66,false);
- add(scene,geo('hpot',()=>new THREE.CylinderGeometry(.12,.09,.18,12)),M(0xa8765c),-.95,2.97,-7.68,false);
- [[0,.24,0],[.08,.2,.05],[-.08,.21,-.03]].forEach(([dx,dy,dz])=>add(scene,geo('herb',()=>new THREE.SphereGeometry(.1,10,8)),M(0x6f9a6a),-.95+dx,2.97+dy,-7.68+dz,false));
- const menuC=document.createElement('canvas');menuC.width=256;menuC.height=160;const menuT=new THREE.CanvasTexture(menuC);
- drawMenuBoard=dishes=>{const g=menuC.getContext('2d');g.fillStyle='#7a5a42';g.fillRect(0,0,256,160);g.fillStyle='#2f3b36';g.fillRect(10,10,236,140);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(16,120,224,3);g.fillStyle='#f4efe6';g.font='600 30px Fredoka, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Menu',128,34);g.font='30px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';const n=dishes.length,per=Math.min(5,n),rows=Math.ceil(n/per);dishes.forEach((d,i)=>{const r=Math.floor(i/per),c=i%per,cnt=r<rows-1?per:n-per*(rows-1);g.fillText(DISH[d].e,128+(c-(cnt-1)/2)*42,rows>1?72+r*40:92)});menuT.needsUpdate=true};
- drawMenuBoard(['fries']);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>drawMenuBoard(G?G.cfg.dishes:['fries']));
- add(scene,new THREE.PlaneGeometry(1.3,.8),new THREE.MeshToonMaterial({map:menuT}),-2.4,3.62,KZ,false);
- const signT=labelTex(512,128,(g,w,h)=>{g.fillStyle='#e0442e';g.beginPath();g.roundRect?g.roundRect(6,6,w-12,h-12,26):g.rect(6,6,w-12,h-12);g.fill();g.lineWidth=10;g.strokeStyle='#3a1f17';g.stroke();g.fillStyle='#fff4df';g.font='76px "Lilita One", Fredoka, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Happy Plates',w/2,h/2+4)});
- add(scene,new THREE.PlaneGeometry(2.6,.65),new THREE.MeshBasicMaterial({map:signT,transparent:true}),.45,3.58,KZ,false);
- const rail=add(scene,geo('rail',()=>new THREE.CylinderGeometry(.025,.025,1.6,8)),M(steel),.45,2.98,-7.8,false);rail.rotation.z=Math.PI/2;
- const hang=(x,len)=>add(scene,new THREE.CylinderGeometry(.018,.018,len,6),M(0x8a6a52),x,2.98-len/2,-7.8,false);
- hang(-.15,.5);{const b=add(scene,new THREE.SphereGeometry(.09,12,8),M(steel),-.15,2.43,-7.78,false);b.scale.y=.6}
- hang(.2,.45);box(scene,.15,.19,.02,0x3a3d44,.2,2.42,-7.79,false);
- hang(.55,.3);{const w=add(scene,new THREE.SphereGeometry(.075,10,8),M(0xd5dde2),.55,2.58,-7.78,false);w.scale.y=1.9}
- hang(.9,.42);{const b=add(scene,new THREE.SphereGeometry(.07,10,8),M(0xb08a62),.9,2.5,-7.78,false);b.scale.set(1,1.3,.5)}
- {const pf=add(scene,new THREE.CylinderGeometry(.16,.16,.04,18),M(0x3a3d44),1.22,2.62,-7.79,false);pf.rotation.x=Math.PI/2;hang(1.22,.2)}
- const rail2=add(scene,geo('rail2',()=>new THREE.CylinderGeometry(.025,.025,1.8,8)),M(steel),2.75,3.0,-7.8,false);rail2.rotation.z=Math.PI/2;
- [[2.05,.27],[2.72,.22],[3.3,.18]].forEach(([x,r])=>{box(scene,.06,.36,.03,0x6b4a33,x,3.0-.18,-7.8,false);const pn=add(scene,new THREE.CylinderGeometry(r,r,.05,20),M(copper),x,3.0-.36-r,-7.8,false);pn.rotation.x=Math.PI/2;const ins=add(scene,new THREE.CylinderGeometry(r*.78,r*.78,.02,20),M(0xa95f2d),x,3.0-.36-r,-7.77,false);ins.rotation.x=Math.PI/2});
- {const ck=add(scene,new THREE.CylinderGeometry(.3,.3,.06,24),M(0x5a4334),2.75,3.6,-7.84,false);ck.rotation.x=Math.PI/2;const fc=add(scene,new THREE.CylinderGeometry(.26,.26,.07,24),M(0xf6f1e8),2.75,3.6,-7.83,false);fc.rotation.x=Math.PI/2;
-  const hh=box(scene,.03,.15,.02,0x2b1d16,2.75,3.66,-7.79,false);hh.geometry.translate(0,.0,0);const mh=box(scene,.025,.2,.02,0x2b1d16,2.81,3.64,-7.79,false);mh.rotation.z=-.9}
- box(scene,1.7,.5,.75,0xc9d2d7,4.5,3.0,-7.5,false);box(scene,.55,1.6,.42,0xc9d2d7,4.5,4.0,-7.66,false);box(scene,1.3,.03,.5,0xffe9a8,4.5,2.74,-7.45,false);
- for(let i=0;i<3;i++)add(scene,geo('dplate',()=>new THREE.CylinderGeometry(.19,.17,.03,18)),M(0xf4f1ea),3.95,1.03+i*.035,-7.35,false);
- {const bw=add(scene,new THREE.SphereGeometry(.22,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2),M(0x8eaec4),4.95,1.22,-7.35);bw.material.side=THREE.DoubleSide}
- add(scene,geo('hpot',()=>new THREE.CylinderGeometry(.12,.09,.18,12)),M(0xa8765c),-4.6,2.59,-7.4,false);
- [[0,.24,0],[.08,.2,.05],[-.08,.21,-.03]].forEach(([dx,dy,dz])=>add(scene,geo('herb',()=>new THREE.SphereGeometry(.1,10,8)),M(0x6f9a6a),-4.6+dx,2.59+dy,-7.4+dz,false));
- [[0xe46f5f,-4.85,1.95],[0x4f93d2,-4.5,2.1],[0xeeb043,-4.3,1.8]].forEach(([c,x,y])=>box(scene,.1,.1,.03,c,x,y,-6.99,false));
- box(scene,.36,.07,1.6,0x7a5c48,-5.3,2.3,-6.3,false);
- [[0xd9763b,-6.9],[0x7a9a4e,-6.5],[0xe3b23c,-6.1],[0xc94a3a,-5.75]].forEach(([c,z])=>{add(scene,geo('jar',()=>new THREE.CylinderGeometry(.08,.08,.22,12)),M(c),-5.3,2.45,z,false);add(scene,geo('lid',()=>new THREE.CylinderGeometry(.088,.088,.05,12)),M(0xefe9df),-5.3,2.58,z,false)});
- const artT=ctex(128,96,g=>{g.fillStyle='#7a5a42';g.fillRect(0,0,128,96);g.fillStyle='#f3ead8';g.fillRect(8,8,112,80);g.fillStyle='#e8c35a';[[48,52,18],[78,56,16]].forEach(([x,y,r])=>{g.beginPath();g.ellipse(x,y,r,r*.8,0,0,7);g.fill()});g.fillStyle='#6f9a6a';g.beginPath();g.ellipse(60,32,12,6,.5,0,7);g.fill()});
- {const a=add(scene,new THREE.PlaneGeometry(1.1,.82),new THREE.MeshToonMaterial({map:artT}),5.46,2.7,-6.4,false);a.rotation.y=-Math.PI/2}
- box(scene,.36,.07,1.5,0x7a5c48,5.3,1.9,-6.4,false);
- [[0xe46f5f,.32],[0x2e9e94,.28],[0xeeb043,.34],[0xa95d9c,.3]].forEach(([c,h],i)=>box(scene,.24,h,.09,c,5.3,1.94+h/2,-6.95+i*.12,false));
 
- [[-3.4,.28,0x8a96a0],[-2.7,.22,0xb0705e],[-2.0,.25,0x8a96a0],[-1.3,.2,0xc4a46e]].forEach(([x,r,c])=>add(scene,new THREE.CylinderGeometry(r,r*.9,.42,14),M(c),x,2.5,-7.62,false));
- box(scene,1.9,.95,.8,0xb8c3c9,4.5,.475,-7.45);box(scene,1.9,.06,.84,0x2a2d33,4.5,.98,-7.45,false);
+ /* the kitchen around the island grows with the dining room: wider walls and pass counter, the fridge and the
+    range move out to the new walls, and the space between fills with more equipment */
+ buildKitchen=si=>{
+  const KG=new THREE.Group();scene.add(KG);
+  const th=STAGES[si].theme,HW=kitchenHW(si),d=HW-5.5,ka=-d,kb=d,tint=th.kTint;
+  const kf=add(KG,new THREE.PlaneGeometry(2*HW,3.0),new THREE.MeshToonMaterial({map:retex(kT,14*HW/5.5,4),color:tint}),0,.004,-6.4,false);kf.rotation.x=-Math.PI/2;
+  const wall=(x,z,len,ry)=>{const p=add(KG,new THREE.PlaneGeometry(len,WH),new THREE.MeshToonMaterial({map:retex(tileT,len/.7,WH/.7),color:tint}),x,WH/2,z,false);p.rotation.y=ry;return p};
+  wall(0,-7.9,2*HW,0);wall(-HW,-6.4,3.0,Math.PI/2);wall(HW,-6.4,3.0,-Math.PI/2);
+  box(KG,2*HW,.16,.03,th.band,0,1.55,-7.88,false);
+  add(KG,new THREE.PlaneGeometry(2*HW,.5),new THREE.MeshToonMaterial({map:retex(mos,2*HW,1)}),0,1.22,-7.885,false);
+
+  // pass counter
+  const pl=2*HW-3.4;
+  box(KG,pl,1.0,.55,0x7a5c48,0,.5,-4.6);
+  box(KG,pl+.2,.08,.85,0x9c7c62,0,1.04,-4.6);box(KG,pl+.2,.02,.06,0xb99a7e,0,1.09,-4.2,false);
+  for(let x=1;x<pl/2-.5;x+=2)[x,-x].forEach(q=>box(KG,.04,.7,.02,0x5f4636,q,.5,-4.32,false));
+
+  // fridge and shelf on the left wall
+  box(KG,1.2,2.5,.8,0xe8eef1,-4.6+ka,1.25,-7.4);box(KG,.06,.9,.06,0x8a96a0,-4.1+ka,1.5,-6.98,false);box(KG,1.2,.03,.82,0xc4ccd2,-4.6+ka,1.55,-7.4,false);
+  add(KG,geo('hpot',()=>new THREE.CylinderGeometry(.12,.09,.18,12)),M(0xa8765c),-4.6+ka,2.59,-7.4,false);
+  [[0,.24,0],[.08,.2,.05],[-.08,.21,-.03]].forEach(([dx,dy,dz])=>add(KG,geo('herb',()=>new THREE.SphereGeometry(.1,10,8)),M(0x6f9a6a),-4.6+ka+dx,2.59+dy,-7.4+dz,false));
+  [[0xe46f5f,-4.85,1.95],[0x4f93d2,-4.5,2.1],[0xeeb043,-4.3,1.8]].forEach(([c,x,y])=>box(KG,.1,.1,.03,c,x+ka,y,-6.99,false));
+  box(KG,.36,.07,1.6,0x7a5c48,-5.3+ka,2.3,-6.3,false);
+  [[0xd9763b,-6.9],[0x7a9a4e,-6.5],[0xe3b23c,-6.1],[0xc94a3a,-5.75]].forEach(([c,z])=>{add(KG,geo('jar',()=>new THREE.CylinderGeometry(.08,.08,.22,12)),M(c),-5.3+ka,2.45,z,false);add(KG,geo('lid',()=>new THREE.CylinderGeometry(.088,.088,.05,12)),M(0xefe9df),-5.3+ka,2.58,z,false)});
+
+  // middle of the back wall: shelves, menu board, sign, tools, pans, clock
+  box(KG,3.0,.08,.42,0x7a5c48,-2.3,2.25,-7.66,false);
+  box(KG,3.0,.07,.36,0x7a5c48,-2.3,2.85,-7.7,false);
+  [0xd9763b,0xe3b23c,0x7a9a4e,0x9b5b3a,0xc94a3a,0x6d4c3d].forEach((c,i)=>{const x=-3.6+i*.3;add(KG,geo('jar',()=>new THREE.CylinderGeometry(.08,.08,.22,12)),M(c),x,2.99,-7.68,false);add(KG,geo('lid',()=>new THREE.CylinderGeometry(.088,.088,.05,12)),M(0xefe9df),x,3.12,-7.68,false)});
+  for(let i=0;i<4;i++)add(KG,geo('dplate',()=>new THREE.CylinderGeometry(.19,.17,.03,18)),M(0xf4f1ea),-1.45,2.9+i*.035,-7.66,false);
+  add(KG,geo('hpot',()=>new THREE.CylinderGeometry(.12,.09,.18,12)),M(0xa8765c),-.95,2.97,-7.68,false);
+  [[0,.24,0],[.08,.2,.05],[-.08,.21,-.03]].forEach(([dx,dy,dz])=>add(KG,geo('herb',()=>new THREE.SphereGeometry(.1,10,8)),M(0x6f9a6a),-.95+dx,2.97+dy,-7.68+dz,false));
+  add(KG,new THREE.PlaneGeometry(1.3,.8),menuM,-2.4,3.62,KZ,false);
+  add(KG,new THREE.PlaneGeometry(2.6,.65),signM,.45,3.58,KZ,false);
+  const rail=add(KG,geo('rail',()=>new THREE.CylinderGeometry(.025,.025,1.6,8)),M(steel),.45,2.98,-7.8,false);rail.rotation.z=Math.PI/2;
+  const hang=(x,len)=>add(KG,new THREE.CylinderGeometry(.018,.018,len,6),M(0x8a6a52),x,2.98-len/2,-7.8,false);
+  hang(-.15,.5);{const b=add(KG,new THREE.SphereGeometry(.09,12,8),M(steel),-.15,2.43,-7.78,false);b.scale.y=.6}
+  hang(.2,.45);box(KG,.15,.19,.02,0x3a3d44,.2,2.42,-7.79,false);
+  hang(.55,.3);{const w=add(KG,new THREE.SphereGeometry(.075,10,8),M(0xd5dde2),.55,2.58,-7.78,false);w.scale.y=1.9}
+  hang(.9,.42);{const b=add(KG,new THREE.SphereGeometry(.07,10,8),M(0xb08a62),.9,2.5,-7.78,false);b.scale.set(1,1.3,.5)}
+  {const pf=add(KG,new THREE.CylinderGeometry(.16,.16,.04,18),M(0x3a3d44),1.22,2.62,-7.79,false);pf.rotation.x=Math.PI/2;hang(1.22,.2)}
+  const rail2=add(KG,geo('rail2',()=>new THREE.CylinderGeometry(.025,.025,1.8,8)),M(steel),2.75,3.0,-7.8,false);rail2.rotation.z=Math.PI/2;
+  [[2.05,.27],[2.72,.22],[3.3,.18]].forEach(([x,r])=>{box(KG,.06,.36,.03,0x6b4a33,x,3.0-.18,-7.8,false);const pn=add(KG,new THREE.CylinderGeometry(r,r,.05,20),M(copper),x,3.0-.36-r,-7.8,false);pn.rotation.x=Math.PI/2;const ins=add(KG,new THREE.CylinderGeometry(r*.78,r*.78,.02,20),M(0xa95f2d),x,3.0-.36-r,-7.77,false);ins.rotation.x=Math.PI/2});
+  {const ck=add(KG,new THREE.CylinderGeometry(.3,.3,.06,24),M(0x5a4334),2.75,3.6,-7.84,false);ck.rotation.x=Math.PI/2;const fc=add(KG,new THREE.CylinderGeometry(.26,.26,.07,24),M(0xf6f1e8),2.75,3.6,-7.83,false);fc.rotation.x=Math.PI/2;
+   box(KG,.03,.15,.02,0x2b1d16,2.75,3.66,-7.79,false);const mh=box(KG,.025,.2,.02,0x2b1d16,2.81,3.64,-7.79,false);mh.rotation.z=-.9}
+  [[-3.4,.28,0x8a96a0],[-2.7,.22,0xb0705e],[-2.0,.25,0x8a96a0],[-1.3,.2,0xc4a46e]].forEach(([x,r,c])=>add(KG,new THREE.CylinderGeometry(r,r*.9,.42,14),M(c),x,2.5,-7.62,false));
+
+  // range with its hood, dishes, and the right wall's painting and book shelf
+  box(KG,1.7,.5,.75,0xc9d2d7,4.5+kb,3.0,-7.5,false);box(KG,.55,1.6,.42,0xc9d2d7,4.5+kb,4.0,-7.66,false);box(KG,1.3,.03,.5,0xffe9a8,4.5+kb,2.74,-7.45,false);
+  box(KG,1.9,.95,.8,0xb8c3c9,4.5+kb,.475,-7.45);box(KG,1.9,.06,.84,0x2a2d33,4.5+kb,.98,-7.45,false);
+  for(let i=0;i<3;i++)add(KG,geo('dplate',()=>new THREE.CylinderGeometry(.19,.17,.03,18)),M(0xf4f1ea),3.95+kb,1.03+i*.035,-7.35,false);
+  {const bw=add(KG,new THREE.SphereGeometry(.22,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2),M(0x8eaec4),4.95+kb,1.22,-7.35);bw.material.side=THREE.DoubleSide}
+  {const a=add(KG,new THREE.PlaneGeometry(1.1,.82),artM,5.46+kb,2.7,-6.4,false);a.rotation.y=-Math.PI/2}
+  box(KG,.36,.07,1.5,0x7a5c48,5.3+kb,1.9,-6.4,false);
+  [[0xe46f5f,.32],[0x2e9e94,.28],[0xeeb043,.34],[0xa95d9c,.3]].forEach(([c,h],i)=>box(KG,.24,h,.09,c,5.3+kb,1.94+h/2,-6.95+i*.12,false));
+
+  // new equipment in the extra width: left of the middle shelves, and right of the pans
+  const cab=(x,top)=>{box(KG,.9,.9,.7,0xb8c3c9,x,.45,-7.5);box(KG,.94,.05,.74,top,x,.92,-7.5,false)};
+  const jars=(x,y)=>[0xd9763b,0x7a9a4e,0xe3b23c].forEach((c,i)=>{add(KG,geo('jar',()=>new THREE.CylinderGeometry(.08,.08,.22,12)),M(c),x-.25+i*.25,y+.14,-7.72,false);add(KG,geo('lid',()=>new THREE.CylinderGeometry(.088,.088,.05,12)),M(0xefe9df),x-.25+i*.25,y+.27,-7.72,false)});
+  const LEFT={
+   freezer:x=>{box(KG,.9,2.4,.75,0xd8e4ea,x,1.2,-7.45);box(KG,.02,2.2,.01,0x9aa7b0,x,1.2,-7.07,false);[-.08,.08].forEach(o=>box(KG,.05,.6,.05,0x8a96a0,x+o,1.5,-7.05,false));box(KG,.9,.03,.77,0xc4ccd2,x,1.9,-7.45,false)},
+   oven:x=>{box(KG,.9,2.3,.72,0x9aa5ad,x,1.15,-7.46);[1.75,1.05].forEach(y=>{box(KG,.7,.5,.02,0x2b2f36,x,y,-7.09,false);box(KG,.55,.32,.01,0xffb35a,x,y,-7.08,false);box(KG,.6,.04,.05,0xd5dde2,x,y+.32,-7.06,false)})},
+   pantry:x=>{cab(x,0xa88c72);[1.95,2.6].forEach(y=>{box(KG,.9,.06,.34,0x7a5c48,x,y,-7.72,false);jars(x,y)});box(KG,.36,.24,.3,0xc79a62,x-.2,1.07,-7.5);[[0xe8813a,-.28],[0x7ab05a,-.14]].forEach(([c,o])=>add(KG,geo('veg',()=>new THREE.SphereGeometry(.08,10,8)),M(c),x+o,1.24,-7.5,false))}
+  };
+  const RIGHT={
+   sink:x=>{cab(x,steel);box(KG,.55,.04,.4,0x6f7a83,x,.95,-7.45,false);add(KG,geo('tap',()=>new THREE.CylinderGeometry(.025,.025,.35,8)),M(steel),x,1.12,-7.78,false);box(KG,.03,.03,.22,steel,x,1.28,-7.68,false)},
+   prep:x=>{cab(x,0xa88c72);box(KG,.45,.03,.3,0xd2bc9f,x-.14,.96,-7.45,false);{const b=add(KG,new THREE.SphereGeometry(.16,14,8,0,Math.PI*2,Math.PI/2,Math.PI/2),M(0xe8c35a),x+.24,1.1,-7.45);b.material.side=THREE.DoubleSide}
+    box(KG,.6,.06,.03,0x3a3d44,x,1.95,-7.86,false);[-.18,0,.18].forEach(o=>box(KG,.04,.26,.01,steel,x+o,1.78,-7.85,false))},
+   rack:x=>{cab(x,0x2a2d33);for(let i=0;i<5;i++){const p=add(KG,geo('rplate',()=>new THREE.CylinderGeometry(.17,.17,.02,16)),M(0xf4f1ea),x-.3+i*.15,1.13,-7.5,false);p.rotation.z=Math.PI/2}
+    box(KG,.9,.06,.3,0x7a5c48,x,2.0,-7.72,false);[0xe46f5f,0x2e9e94,0xeeb043,0xa95d9c].forEach((c,i)=>add(KG,geo('cup',()=>new THREE.CylinderGeometry(.07,.06,.13,12)),M(c),x-.3+i*.2,2.1,-7.72,false))}
+  };
+  const plant=x=>{add(KG,geo('kpot',()=>new THREE.CylinderGeometry(.2,.15,.35,12)),M(0xa8765c),x,.175,-7.55);[[0,.55,0,.24],[.12,.45,.06,.18],[-.11,.47,-.05,.19]].forEach(([dx,dy,dz,r])=>add(KG,geo('kleaf'+r,()=>new THREE.SphereGeometry(r,10,8)),M(0x6f9a6a),x+dx,dy,-7.55+dz,false))};
+  const fill=(from,to,dir,kinds)=>{const len=to-from,n=Math.max(0,Math.floor((len-.1)/1.0));for(let k=0;k<n;k++){const x=dir>0?from+.55+k:to-.55-k;LEFT[kinds[k%3]]?LEFT[kinds[k%3]](x):RIGHT[kinds[k%3]](x)}
+   if(len-n*1.0>=.5)plant(dir>0?from+n*1.0+(len-n)/2:to-n*1.0-(len-n)/2)};
+  fill(-4.0+ka,-3.8,1,['freezer','pantry','oven']);
+  fill(3.7,3.55+kb,-1,['sink','prep','rack']);
+
+  mergeStatic(KG,new Set());
+  return KG;
+ };
 
 
  // tables: the same smooth two-layer cloth on every table
@@ -772,7 +810,7 @@ function build3D(){
     if(lamps)[-.42,.42].forEach(dz=>{box(RG,.05,.16,.08,TH.crown,wx+sd*.03,2.95,z+dz,false);const sh=add(RG,geo('sconce',()=>new THREE.CylinderGeometry(.06,.11,.16,10)),lampM,wx+sd*.16,3.04,z+dz,false);add(RG,geo('bulb',()=>new THREE.SphereGeometry(.045,8,6)),lampM,wx+sd*.16,2.94,z+dz,false)});
    };
    wallRun(-WX,wz,wl,Math.PI/2,[1,0]);wallRun(WX,wz,wl,-Math.PI/2,[-1,0]);
-   if(WX>5.5){const bl=WX-5.5,bx=(WX+5.5)/2;[-bx,bx].forEach(x=>{wallRun(x,-4.9,bl,0,[0,1]);if(bl>1.3){const pc=add(RG,geo('artpl',()=>new THREE.PlaneGeometry(.92,.7)),arts[1],x,2.15,-4.83,false);box(RG,1.08,.86,.06,TH.frame,x,2.15,-4.86,false)}})}
+   const KH=kitchenHW(si);if(WX>KH+.01){const bl=WX-KH,bx=(WX+KH)/2;[-bx,bx].forEach(x=>{wallRun(x,-4.9,bl,0,[0,1]);if(bl>1.3){const pc=add(RG,geo('artpl',()=>new THREE.PlaneGeometry(.92,.7)),arts[1],x,2.15,-4.83,false);box(RG,1.08,.86,.06,TH.frame,x,2.15,-4.86,false)}})}
    const wzs=[];for(let z=-1.6;z<=FRONTZ+.5;z+=4.4)wzs.push(z);
    [[WX,-1],[-WX,1]].forEach(([wx,sd],side)=>{wzs.forEach((z,wi)=>{
     const ry=sd*Math.PI/2;
@@ -820,7 +858,7 @@ function build3D(){
    RM=ROOMS[si]={g:RG,T,hits:hitMeshes,wins:winM};
   }
   RM.g.visible=true;T=RM.T;hitMeshes=RM.hits;winM=RM.wins;curStage=si;
-  {const th=STAGES[si].theme;KW.forEach(w=>w.material.color.setHex(th.kTint));if(KB)KB.material.color.setHex(th.band);if(KF)KF.material.color.setHex(th.kTint)}
+  KITCH.forEach(k=>{if(k)k.visible=false});(KITCH[si]||(KITCH[si]=buildKitchen(si))).visible=true;
   const st=STAGES[si],[k,zc]=st.cam||fitCam();CAMK=k;CAMZ=zc;setCam(0);
   pv.set(1,0,st.rows[st.rows.length-1]).project(cam);PANW=1/Math.max(1e-6,pv.x);PANMAX=si>=4?Math.max(0,WX+.4-PANW):0;
   if(st.cam)Object.assign(dl.shadow.camera,{left:-9*k,right:9*k,top:10*k+Math.max(0,zc+1.25),bottom:-10*k-Math.max(0,zc+1.25)});
