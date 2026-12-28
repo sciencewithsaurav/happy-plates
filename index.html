@@ -196,6 +196,7 @@ button{font:inherit;color:inherit}
 .goal{font-size:18px!important}.goal b{color:var(--red)}
 .facts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
 .facts span{background:#fde3c0;border-radius:12px;padding:4px 10px;font-size:14px;font-weight:600}
+.priv p{text-align:left}
 .card h3{margin:16px 0 8px;font:600 16px Fredoka,sans-serif;text-align:left}
 .recipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .rc{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #f0d6b4;border-radius:14px;padding:6px 8px;text-align:left}
@@ -1470,10 +1471,11 @@ function showTitle(){
 <div class="lvbar"><button class="pg" id="pgPrev" aria-label="Earlier levels">◀</button><button class="pgl" id="pgNow"></button><button class="pg" id="pgNext" aria-label="Later levels">▶</button></div>
 <div class="lvs" id="lvs"></div>
 <button class="btn alt" id="bShop">Shop · $${fmt(save.coins)}</button>
-<div class="links"><button class="snd" id="bSnd">${sndLabel()}</button><button class="snd" id="bCode">Save code</button></div>
+<div class="links"><button class="snd" id="bSnd">${sndLabel()}</button><button class="snd" id="bCode">Save code</button><button class="snd" id="bPriv">Privacy</button></div>
 </div>`);
  on('bCont',()=>{if(cp)startLevel(cp.n,false,cp);else startLevel(cont)});
  on('bCode',showCode);
+ on('bPriv',showPrivacy);
  on('bShop',()=>showShop(toMenu));
  $('#lvs').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b)return;audio();const n=+b.dataset.n;if(n<=save.unlocked)startLevel(n);else{toast('Finish level '+(n-1)+' first');SFX.nope()}});
  on('pgPrev',()=>{if(lvPage>0){lvPage--;drawLevels()}});
@@ -1618,6 +1620,21 @@ const SECRETS={
  'b1caee2a06d51d0e86893b639110ecdb4996c737904e3eb8563fe16b419885dd':'Unlocked all levels, waiters, chefs and stoves!',
  'df5aed33530f535146d59dcf2ad70a978b33c9a4d69bf83a3461bca10b2ed836':'Expert cook! Everything is unlocked'
 };
+function showPrivacy(){
+ ov(`<div class="card priv"><h1>Privacy</h1>
+<p>Happy Plates is a restaurant cooking game made by Saurav Mitra. It does not ask for, collect, store or share any personal information about anyone, including children.</p>
+<h3>No accounts, ads or tracking</h3>
+<p>There are no sign-ins, no ads, no analytics or tracking, and no in-app purchases.</p>
+<h3>Works offline</h3>
+<p>The Android app has no permission to use the internet, and it does not send information anywhere.</p>
+<h3>Your progress stays on your phone</h3>
+<p>Your levels, stars, money and team are saved only on this device. Uninstalling the game or clearing its data deletes them. A save code is made on your phone and holds only game progress. It leaves your phone only if you copy and share it yourself.</p>
+<h3>Children</h3>
+<p>Happy Plates is made for kids and families. It collects no personal information from anyone, so it collects none from children under 13.</p>
+<p class="tiny">The full policy is at sciencewithsaurav.github.io/happy-plates/privacy.html</p>
+<button class="btn alt" id="bBack">Back</button></div>`);
+ on('bBack',toMenu);
+}
 function showCode(){
  const code=makeSaveCode();
  ov(`<div class="card"><h1>Save code</h1>
