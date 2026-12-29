@@ -1,0 +1,10 @@
+run=18
+commit=9c7cf3ac5320c6ec8b7f2d5ffdf6cdcacf487db2
+versionCode=16
+versionName=1.5
+signed=no
+total 4880
+-rw-r--r-- 1 runner runner    4532 Dec 29 02:55 build.log
+-rw-r--r-- 1 runner runner 2127084 Dec 29 02:55 happy-plates-release.aab
+-rw-r--r-- 1 runner runner 2853345 Dec 29 02:55 happy-plates-test.apk
+-rw-r--r-- 1 runner runner      96 Dec 29 02:55 info.txt
